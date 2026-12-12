@@ -259,7 +259,7 @@ class CloudOrbView(context: Context) : TextureView(context), TextureView.Surface
                 val dt = min((now - prev) / 1000f, 0.05f)
                 prev = now
                 val sec = (now - begin) / 1000f
-                val st = state
+                val st = this@CloudOrbView.state
 
                 val raw = when (st) {
                     1 -> level.coerceIn(0f, 1f)
