@@ -218,6 +218,23 @@ private fun DateFilter(label: String, value: String, modifier: Modifier = Modifi
 }
 
 @Composable
+private fun OpenPaymentRow(p: JSONObject, symbol: String) {
+    val state = p.str("state")
+    val label = when (state) { "failed" -> "Failed"; "processing" -> "In process"; else -> "Pending" }
+    Row(Modifier.fillMaxWidth().card(RoundedCornerShape(20.dp)).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(L(if (p.str("kind") == "withdrawal") "Withdrawal" else "Deposit") + " • " + p.str("method"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Text(p.str("created_at").take(16), color = Muted, fontSize = 12.sp)
+            if (p.str("reference").isNotEmpty()) Text(p.str("reference"), color = Muted, fontSize = 12.sp)
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            Text(money(symbol, p.dbl("amount")), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Text(L(label), color = if (state == "failed") Danger else Muted, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+        }
+    }
+}
+
+@Composable
 fun HistoryScreen() {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -233,6 +250,7 @@ fun HistoryScreen() {
     var exporting by remember { mutableStateOf(false) }
     val items = remember { mutableStateListOf<JSONObject>() }
     var cursor by remember { mutableStateOf<Int?>(null) }
+    val open = remember { mutableStateListOf<JSONObject>() }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var errOffline by remember { mutableStateOf(false) }
@@ -258,7 +276,7 @@ fun HistoryScreen() {
             val r = Api.call("GET", "/transactions", query = q)
             if (mine != latest[0]) return@launch
             if (r.ok) {
-                if (reset) items.clear()
+                if (reset) { items.clear(); open.clear(); open.addAll(r.data.list("open")) }
                 items.addAll(r.data.list("items"))
                 cursor = if (r.data.isNull("next_cursor")) null else r.data.optInt("next_cursor")
                 totals = r.data.optJSONObject("totals") ?: JSONObject()
@@ -331,7 +349,15 @@ fun HistoryScreen() {
         }
         if (cachedAt > 0L) item { StaleNote(cachedAt) }
         error?.let { e -> item { ErrorBox(e, { loadPage(true) }, errOffline) } }
-        if (items.isEmpty() && !loading && error == null) item {
+        // unfinished deposits and withdrawals, with their status
+        val openShown = if (type.isNotEmpty() || search.isNotEmpty() || from.isNotEmpty() || to.isNotEmpty() || minAmt.isNotEmpty() || maxAmt.isNotEmpty()) emptyList()
+            else open.filter { filter == "all" || (filter == "withdrawals" && it.str("kind") == "withdrawal") }
+        if (openShown.isNotEmpty()) {
+            item { Text(L("Pending and in process"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+            items(openShown.size) { OpenPaymentRow(openShown[it], symbol) }
+            item { Text(L("Completed"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+        }
+        if (items.isEmpty() && openShown.isEmpty() && !loading && error == null) item {
             EmptyState(L(if (filters.active || filter != "all") "No transactions match these filters" else "No transactions yet"), MudaIcons.ReceiptLong)
         }
         // grouped by day, newest first (the server already sends them newest first)

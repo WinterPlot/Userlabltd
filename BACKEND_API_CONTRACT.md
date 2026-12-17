@@ -24,8 +24,8 @@ Base URL: `<site>/api/v1` (set in `Config.kt`). The full request / response deta
 | Transfers | `GET /transfers/rules` · `POST /transfers/lookup` · `POST /transfers/quote` · `POST /transfers` · `GET /transfers?direction=` |
 | Requests | `GET/POST /requests` · `POST /requests/{id}/pay` · `/decline` · `/cancel` |
 | Group requests | `GET/POST /groups` · `GET /groups/{id}` · `POST /groups/{id}/remind` · `/cancel` |
-| Contacts | `POST /contacts/sync` · `/contacts/check` · `/contacts/invite` · `/contacts/clear` · `GET /contacts` |
 | Merchant | `GET/POST /merchant/me` · `POST /merchant/remove` · `POST /merchant/lookup` |
+| Payment links | `GET/POST /paylinks` · `POST /paylinks/{id}/close` · `GET /paylinks/code/{code}[?amount=]` · `POST /paylinks/code/{code}/pay` (PIN + `Idempotency-Key`) |
 | Deposits | `GET /deposits/rules` · `POST /deposits/quote` · `POST /deposits` · `GET /deposits` · `GET /deposits/{id}` (crypto) |
 | Mobile-money deposits | `/payfonte/*` (including card checkout), `/airtel/*`, `/lumicash/*` |
 | Withdrawals | `GET /withdrawals/rules` · `GET/POST /withdrawals` · `POST /withdrawals/{id}/cancel` |
@@ -65,7 +65,7 @@ Older codes with only a phone number (and codes without `c`) are still accepted.
 
 ## Screen to file map
 
-Send / Receive `TransferScreens.kt` · Requests and groups `RequestScreens.kt`, `GroupScreens.kt` · Contacts `ContactsScreen.kt` · Scan `ScanPay.kt`, `DotQr.kt` · Merchant `Merchant.kt` · Agents `AgentScreens.kt`, `AgentLocator.kt` · KYC `KycScreens.kt`, `KycDocScanner.kt`, `KycOcr.kt` · Deposits `DepositScreens.kt`, `PayfonteDeposit.kt`, `AirtelDeposit.kt`, `LumicashDeposit.kt`, `CryptoPay.kt` · Markets `MarketScreens.kt` · Trade `TradeScreens.kt`, `TradeStatement.kt` · Invest `TradingScreens.kt` · PIN `TransactionPin.kt` · Photos `Avatars.kt` · Muda AI `CoachScreen.kt`, `VoiceChat.kt`, `CaptionEngine.kt` · Push `Push.kt`, `NotifySync.kt`.
+Send / Receive `TransferScreens.kt` · Requests and groups `RequestScreens.kt`, `GroupScreens.kt` · Scan `ScanPay.kt`, `DotQr.kt` · Merchant `Merchant.kt` · Agents `AgentScreens.kt`, `AgentLocator.kt` · KYC `KycScreens.kt`, `KycDocScanner.kt`, `KycOcr.kt` · Deposits `DepositScreens.kt`, `PayfonteDeposit.kt`, `AirtelDeposit.kt`, `LumicashDeposit.kt`, `CryptoPay.kt` · Markets `MarketScreens.kt` · Trade `TradeScreens.kt`, `TradeStatement.kt` · Invest `TradingScreens.kt` · PIN `TransactionPin.kt` · Photos `Avatars.kt` · Muda AI `CoachScreen.kt`, `VoiceChat.kt`, `CaptionEngine.kt` · Push `Push.kt`, `NotifySync.kt`.
 
 
 ## Crypto Wallet (non-custodial, BNB Chain; Tron routes exist but the app has Tron switched off)

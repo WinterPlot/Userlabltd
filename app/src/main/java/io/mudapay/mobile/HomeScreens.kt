@@ -43,10 +43,13 @@ val MORE_ENTRIES = listOf(
     MoreEntry("Market", "Markets", "Live crypto charts and exchange rates", MudaIcons.CandlestickChart),
     MoreEntry("Wallet", "Crypto Wallet", "Your own keys: USDT (BEP20) and BNB", MudaIcons.AccountBalanceWallet),
     MoreEntry("Send", "Send money", "Pay a member with their phone number", MudaIcons.NorthEast),
-    MoreEntry("Contacts", "Contacts", "Send money to friends from your phone book", MudaIcons.Contacts),
     MoreEntry("Scan", "Scan to pay", "Scan a MudaPay QR code to pay", MudaIcons.QrCodeScanner),
     MoreEntry("Receive", "Receive money", "Your QR code and money received", MudaIcons.QrCode2),
     MoreEntry("Merchant", "Merchant payments", "Business profile, shop QR code, daily sales and payout", MudaIcons.Storefront),
+    MoreEntry("PayLinks", "Payment links", "Get paid through WhatsApp with a link", MudaIcons.Link),
+    MoreEntry("Staff", "Shop staff", "Add cashiers who cannot withdraw", MudaIcons.Storefront),
+    MoreEntry("Shops", "My shifts", "Work as a cashier for a shop", MudaIcons.Storefront),
+    MoreEntry("PayLink", "Pay a link", "Pay a business link you received", MudaIcons.Chat),
     MoreEntry("RateAlerts", "Rate alerts", "Get notified when an exchange rate reaches your target", MudaIcons.NotificationsActive),
     MoreEntry("Requests", "Payment requests", "Ask a member to pay you, or pay a request", MudaIcons.RequestQuote),
     MoreEntry("Deposit", "Deposit", "Add money with mobile money or crypto", MudaIcons.AddCard),
@@ -62,7 +65,7 @@ val MORE_ENTRIES = listOf(
 )
 
 private val MORE_GROUPS = listOf(
-    "Money" to listOf("Market", "RateAlerts", "Wallet", "Send", "Contacts", "Scan", "Receive", "Merchant", "Requests", "Deposit", "Withdraw", "AgentDesk"),
+    "Money" to listOf("Market", "RateAlerts", "Wallet", "Send", "Scan", "Receive", "Merchant", "PayLinks", "Staff", "Shops", "PayLink", "Requests", "Deposit", "Withdraw", "AgentDesk"),
     "Earn & learn" to listOf("Home", "Tasks", "Videos", "Referrals", "Share", "ShareApp", "Leaderboard", "Rewards", "History"),
     "Account & help" to listOf("Coach", "Notifications", "Support", "Profile", "Settings", "About")
 )

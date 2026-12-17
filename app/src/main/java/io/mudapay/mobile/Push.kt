@@ -215,6 +215,7 @@ object Push {
             val txDone = m.type in TX_DONE
             // the app is open: play the sound ourselves (even when alerts are switched off, it is feedback for what the member just did)
             if (txDone && foreground) TxSound.play(m.dedup)
+            if (txDone && foreground) Narrator.transaction(m.type, Narrator.amountIn(m.title) ?: Narrator.amountIn(m.body))
             if (key != null && !PushPrefs.get(app, key)) return false
             if (m.dedup != null) {
                 if (wasShown(app, m.dedup)) return false

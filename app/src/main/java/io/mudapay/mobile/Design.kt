@@ -1,5 +1,7 @@
 package io.mudapay.mobile
 
+import android.graphics.Bitmap
+import java.io.File
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.util.LruCache
@@ -546,21 +548,48 @@ fun Remote(refreshKey: Any? = null, call: suspend () -> ApiResult, content: @Com
 
 /* ------------------------------------------------ images */
 object ImageCache {
-    private val cache = LruCache<String, ImageBitmap>(40)
+    // bounded by BYTES, not by count: an eighth of the app's heap, so a weak phone keeps less
+    private val cache = object : LruCache<String, ImageBitmap>((Runtime.getRuntime().maxMemory() / 8 / 1024).toInt()) {
+        override fun sizeOf(key: String, value: ImageBitmap): Int = value.width * value.height * 4 / 1024
+    }
+    private const val DISK_MAX = 12L * 1024 * 1024
+
+    private fun diskFile(url: String): File? {
+        val dir = File((Push.appOrNull() ?: return null).cacheDir, "img").apply { mkdirs() }
+        val h = java.security.MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString("") { "%02x".format(it) }
+        return File(dir, h.take(32))
+    }
+
+    private fun trim(dir: File) {
+        val files = dir.listFiles()?.sortedByDescending { it.lastModified() } ?: return
+        var total = 0L
+        files.forEach { total += it.length(); if (total > DISK_MAX) it.delete() }
+    }
+
+    private fun decode(bytes: ByteArray): Bitmap? {
+        // decode smaller than the screen needs: far less memory and no stalls on low-end phones (Lite mode: even smaller)
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        val maxDim = if (Offline.lowData) 360 else 720
+        var sample = 1
+        while (bounds.outWidth / (sample * 2) >= maxDim || bounds.outHeight / (sample * 2) >= maxDim) sample *= 2
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
+    }
+
     suspend fun load(url: String): ImageBitmap? {
         cache.get(url)?.let { return it }
         val bmp = withContext(Dispatchers.IO) {
             try {
-                val u = if (url.startsWith(Config.SITE)) url + (if (url.contains("?")) "&i=1" else "?i=1") else url
-                val conn = URL(u).openConnection().apply { connectTimeout = 10000; readTimeout = 20000 }
-                val bytes = conn.getInputStream().use { it.readBytes() }
-                // decode smaller than the screen needs: far less memory and no stalls on low-end phones (Lite mode: even smaller)
-                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-                val maxDim = if (Offline.lowData) 360 else 720
-                var sample = 1
-                while (bounds.outWidth / (sample * 2) >= maxDim || bounds.outHeight / (sample * 2) >= maxDim) sample *= 2
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })?.asImageBitmap()
+                val f = diskFile(url)
+                val saved = if (f != null && f.exists()) decode(f.readBytes()) else null
+                if (saved != null) saved.asImageBitmap() else {
+                    val u = if (url.startsWith(Config.SITE)) url + (if (url.contains("?")) "&i=1" else "?i=1") else url
+                    val conn = URL(u).openConnection().apply { connectTimeout = 10000; readTimeout = 20000 }
+                    val bytes = conn.getInputStream().use { it.readBytes() }
+                    val b = decode(bytes)
+                    if (b != null && f != null) { f.writeBytes(bytes); f.parentFile?.let { trim(it) } }
+                    b?.asImageBitmap()
+                }
             } catch (e: Exception) { null }
         }
         if (bmp != null) cache.put(url, bmp)

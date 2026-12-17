@@ -83,13 +83,15 @@ fun readImageForUpload(ctx: Context, uri: Uri): ByteArray? {
     return try {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        val slow = Offline.lowData || Offline.slowLink   // smaller upload on a weak link, still readable for ID papers
+        val limit = if (slow) 1280 else 1600
         var sample = 1
         val longest = maxOf(bounds.outWidth, bounds.outHeight)
-        while (longest / sample > 1600) sample *= 2
+        while (longest / sample > limit) sample *= 2
         val opts = BitmapFactory.Options().apply { inSampleSize = sample }
         val bmp = ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) } ?: return null
         val out = ByteArrayOutputStream()
-        bmp.compress(Bitmap.CompressFormat.JPEG, 88, out)
+        bmp.compress(Bitmap.CompressFormat.JPEG, if (slow) 80 else 88, out)
         out.toByteArray()
     } catch (e: Exception) { null }
 }
@@ -110,7 +112,7 @@ object Ui {
     var selectedCryptoDeposit by mutableStateOf<JSONObject?>(null)
     /** Notification the member tapped (or opened from the list), shown by the "NotificationDetail" screen. */
     var openMessage by mutableStateOf<InboxMsg?>(null)
-    fun notify(t: String, m: String) { title = t; message = m }
+    fun notify(t: String, m: String) { title = t; message = m; Narrator.popup(L(m)) }
     fun clear() { title = null }
 }
 

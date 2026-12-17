@@ -22,11 +22,13 @@ android {
         applicationId = "io.mudapay.mobile"
         minSdk = 23
         targetSdk = 35
-        versionCode = 36
-        versionName = "3.16.0"
+        versionCode = 38
+        versionName = "3.18.0"
         // OpenCV ships native code for every CPU; keep the two that real phones use so the APK does not grow by ~40 MB.
         // (x86 emulators: remove this line, or use an arm64 emulator image.)
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        // Host of the payment links (https://<host>/pay/CODE) the app opens. Must be the host of Config.SITE.
+        manifestPlaceholders["siteHost"] = "openinvest.alwaysdata.net"
     }
     if (mudaKeystore.exists()) {
         signingConfigs {
@@ -97,6 +99,7 @@ dependencies {
     // (bundled Latin model: works offline, nothing is sent to Google). The photos only go to MudaPay's own server.
     implementation("org.opencv:opencv:4.9.0")
     implementation("com.google.mlkit:text-recognition:16.0.1")
+    implementation("com.google.mlkit:face-detection:16.1.7")
     // Crypto Wallet: BIP-39 / BIP-32 keys and transaction signing, all on the phone (the Android flavour avoids Java 8 APIs missing below API 24)
     implementation("org.web3j:crypto:4.8.7-android")
     // Connect external wallet (WalletConnect / Reown AppKit, BNB Chain). AppKit draws its wallet picker with Compose Material 2 + Accompanist sheet navigation.

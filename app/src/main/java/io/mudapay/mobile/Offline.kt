@@ -40,6 +40,8 @@ object Offline {
     var lowData by mutableStateOf(false)
         private set
     val offline: Boolean get() = !networkUp || callFailed
+    /** When the saved copy now on screen was made (0 = live data). */
+    var showingSince by mutableStateOf(0L)
 
     /** The link is slow (about 3G or worse): the app offers Lite mode once. */
     var slowLink by mutableStateOf(false)
@@ -97,13 +99,15 @@ object OfflineCache {
     private val paths = setOf(
         "/me", "/dashboard", "/tasks", "/videos", "/transactions", "/withdrawals", "/notifications",
         "/referrals", "/leaderboard", "/campaigns", "/settings",
-        "/transfers", "/transfers/rules", "/deposits", "/payfonte/deposits", "/payfonte/card/deposits"
+        "/transfers", "/transfers/rules", "/deposits", "/payfonte/deposits", "/payfonte/card/deposits",
+        "/paylinks", "/merchant/me", "/shops", "/staff", "/news", "/savings", "/requests", "/groups", "/account/limits"
     )
+    private val shopLinks = Regex("^/shops/\\d+/paylinks$")
 
     fun init(ctx: Context) { dir = File(ctx.filesDir, "offline").apply { mkdirs() } }
 
     fun keyFor(path: String, query: Map<String, String>): String? {
-        if (path !in paths || query.containsKey("cursor")) return null
+        if ((path !in paths && !shopLinks.matches(path)) || query.containsKey("cursor")) return null
         return path + query.toSortedMap().entries.joinToString("&", "?") { it.key + "=" + it.value }
     }
 
@@ -112,6 +116,8 @@ object OfflineCache {
         val h = MessageDigest.getInstance("SHA-256").digest(key.toByteArray()).joinToString("") { "%02x".format(it) }
         return File(d, "c_" + h.take(32))
     }
+
+    fun has(key: String): Boolean = file(key)?.exists() == true
 
     suspend fun put(key: String, data: JSONObject) = withContext(Dispatchers.IO) {
         try {
@@ -309,10 +315,12 @@ fun OfflineBanner(modifier: Modifier = Modifier) {
         return
     }
     if (off || n > 0) {
+        val saved = Offline.showingSince
         val text = when {
-            off && n > 0 -> "No connection • $n saved action(s) will be sent later"
-            off -> "No connection • showing saved data"
-            else -> "Sending $n saved action(s)…"
+            off && n > 0 -> "${L(if (!Offline.networkUp) "No internet on this phone" else "Can't reach MudaPay")} • $n ${L("saved action(s) will be sent later")}"
+            off -> L(if (!Offline.networkUp) "No internet on this phone" else "Can't reach MudaPay") +
+                (if (saved > 0L) " • ${L("saved data from")} ${agoText(saved)}" else "") + "\n" + L("Payments need a connection.")
+            else -> "${L("Sending saved actions…")} ($n)"
         }
         Row(
             modifier.fillMaxWidth().background(if (off) Color(0xFF334155) else BlueFill).padding(horizontal = 16.dp, vertical = 7.dp),
@@ -320,7 +328,10 @@ fun OfflineBanner(modifier: Modifier = Modifier) {
         ) {
             Icon(if (off) MudaIcons.CloudOff else MudaIcons.Sync, null, tint = Color.White, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
-            Text(text, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text(text, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            if (off) androidx.compose.material3.TextButton(onClick = { Offline.clearFailure(); Ui.refreshTick++ }) {
+                Text(L("RETRY"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            }
         }
     }
 }

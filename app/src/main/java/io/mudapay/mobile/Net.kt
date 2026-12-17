@@ -223,33 +223,37 @@ object Api {
         val cacheKey = if (method == "GET" && auth) OfflineCache.keyFor(path, query) else null
         if (!path.startsWith("/client/errors")) ErrorReporter.lastCall = "$method $path"   // context for a crash report (path only, never the body or the query)
         val used = Session.accessToken
-        var r = request(method, path, body, query, auth, idem, timeoutMs, null)
+        // A saved copy exists: give up sooner and show it, instead of leaving a slow phone on a spinner.
+        val haveCopy = cacheKey != null && OfflineCache.has(cacheKey)
+        val wait = if (haveCopy) minOf(timeoutMs, 12000) else timeoutMs
+        var r = request(method, path, body, query, auth, idem, wait, null)
         // Weak network (the phone thinks it is online but the call failed): retry automatically.
-        //  - reads (GET): once, after 1.5 s
+        //  - reads (GET) with no saved copy: twice, after 1 s and 3 s (also on 502/503/504)
         //  - money calls carrying an Idempotency-Key: up to 3 times, ONLY when the request never reached the server (no route / no connection).
         //    The same key is reused, so even a request that did get through is answered from the server's saved result, never executed twice.
-        if (r.code == "network" && Offline.networkUp) {
+        if ((r.code == "network" || (method == "GET" && r.http in 502..504)) && Offline.networkUp) {
             val gaps = when {
                 idem != null -> if (neverSent) listOf(1500L, 3000L, 6000L) else emptyList()
-                method == "GET" -> listOf(1500L)
+                method == "GET" && !haveCopy -> listOf(1000L, 3000L)
                 else -> emptyList()
             }
             for (g in gaps) {
                 delay(g)
-                r = request(method, path, body, query, auth, idem, timeoutMs, null)
-                if (r.code != "network" || (idem != null && !neverSent)) break
+                r = request(method, path, body, query, auth, idem, wait, null)
+                if ((r.code != "network" && r.http !in 502..504) || (idem != null && !neverSent)) break
             }
         }
         if (auth && r.http == 401 && Session.refreshToken != null) {
-            if (refresh(used)) r = request(method, path, body, query, auth, idem, timeoutMs, null)
+            if (refresh(used)) r = request(method, path, body, query, auth, idem, wait, null)
         }
         afterCall(r, auth)
         BioPin.observe(method, path, body, r)
         ErrorReporter.api(method, path, r)
         if (cacheKey != null) {
-            if (r.ok) OfflineCache.put(cacheKey, r.data)
-            else if (r.code == "network") {
+            if (r.ok) { OfflineCache.put(cacheKey, r.data); Offline.showingSince = 0L }
+            else if (r.code == "network" || r.http in 502..504) {
                 val hit = OfflineCache.get(cacheKey)
+                if (hit != null) Offline.showingSince = hit.second
                 if (hit != null) return ApiResult(200, true, hit.first, "", "", null, true, hit.second)
             }
         }

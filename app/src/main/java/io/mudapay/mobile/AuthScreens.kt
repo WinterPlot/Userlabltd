@@ -70,6 +70,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -138,8 +139,6 @@ fun Reveal(delayMs: Int, modifier: Modifier = Modifier, dy: Dp = 26.dp, content:
 @Composable
 fun LogoMark(markSize: Dp = 92.dp) {
     val st = AuthTheme.s
-    val t = rememberInfiniteTransition(label = "logo")
-    val pulse by t.animateFloat(0f, 1f, infiniteRepeatable(tween(2600, easing = FastOutSlowInEasing), RepeatMode.Restart), label = "pulse")
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
     val pop by animateFloatAsState(if (shown) 1f else .55f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow), label = "logoPop")
@@ -148,9 +147,8 @@ fun LogoMark(markSize: Dp = 92.dp) {
         Canvas(Modifier.fillMaxSize()) {
             val base = markSize.toPx() / 2f
             val reach = this.size.minDimension / 2f
-            drawCircle(st.onHero.copy(alpha = .12f * (1f - pulse)), radius = base + (reach - base) * pulse)
-            val p2 = (pulse + .5f) % 1f
-            drawCircle(st.onHero.copy(alpha = .07f * (1f - p2)), radius = base + (reach - base) * p2)
+            drawCircle(st.onHero.copy(alpha = .08f), radius = base + (reach - base) * .45f)
+            drawCircle(st.onHero.copy(alpha = .05f), radius = reach)
         }
         Box(
             Modifier.size(markSize).graphicsLayer { scaleX = pop; scaleY = pop }
@@ -339,36 +337,42 @@ fun AuthCard(modifier: Modifier = Modifier, minHeight: Dp = 0.dp, content: @Comp
     )
 }
 
-/** One signed-out page: top bar, animated title, then the form surface. Used by Login, Register, Forgot password and the Google profile. */
 @Composable
-fun AuthPage(title: String, subtitle: String, onBack: () -> Unit, shake: () -> Float = { 0f }, content: @Composable ColumnScope.() -> Unit) {
+fun AuthPage(title: String, subtitle: String, onBack: () -> Unit, shake: () -> Float = { 0f }, icon: ImageVector = MudaIcons.Lock,
+             showBack: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     val st = AuthTheme.s
-    val density = LocalDensity.current
-    var headerPx by remember { mutableIntStateOf(0) }
-    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val sheetMode = st.layout == AuthLayout.Sheet
-        val minH = if (sheetMode) (maxHeight - statusTop - with(density) { headerPx.toDp() }).coerceAtLeast(260.dp) else 0.dp
-        Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().verticalScroll(rememberScrollState())) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(top = 14.dp, bottom = 24.dp).onSizeChanged { headerPx = it.height }) {
-                AuthTopBar(onBack)
-                Spacer(Modifier.height(22.dp))
-                AnimatedContent(
-                    targetState = title to subtitle,
-                    transitionSpec = { (fadeIn(tween(320, delayMillis = 90)) + slideInVertically(tween(320)) { it / 4 }) togetherWith fadeOut(tween(120)) },
-                    label = "authHeader"
-                ) { (t, s) ->
-                    Column(Modifier.fillMaxWidth()) {
-                        Text(t, color = st.onHero, fontSize = st.titleSize.sp, fontWeight = FontWeight.Bold, letterSpacing = (-.5).sp)
-                        Spacer(Modifier.height(4.dp))
-                        Text(s, color = st.onHero.copy(alpha = .9f), fontSize = 15.sp, lineHeight = 22.sp)
-                    }
+    var customizing by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().verticalScroll(rememberScrollState())) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp).height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (showBack) AuthTopBar(onBack)
+            else {
+                Spacer(Modifier.weight(1f))
+                IconButton(onClick = { customizing = true }) { Icon(Icons.Filled.Palette, L("Customize"), tint = st.onHero) }
+            }
+        }
+        Column(Modifier.fillMaxWidth().padding(horizontal = 26.dp).padding(bottom = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(
+                Modifier.size(84.dp).clip(RoundedCornerShape(28.dp)).background(st.onHero.copy(alpha = .12f))
+                    .border(1.dp, st.onHero.copy(alpha = .28f), RoundedCornerShape(28.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(Modifier.size(60.dp).clip(RoundedCornerShape(20.dp)).background(st.logoBg), contentAlignment = Alignment.Center) {
+                    Icon(icon, null, tint = st.logoFg, modifier = Modifier.size(30.dp))
                 }
             }
-            AuthCard(Modifier.graphicsLayer { translationX = shake().dp.toPx() }, minHeight = minH, content = content)
-            if (!sheetMode) Spacer(Modifier.navigationBarsPadding().height(24.dp))
+            Spacer(Modifier.height(18.dp))
+            Text(title, color = st.onHero, fontSize = st.titleSize.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, letterSpacing = (-.5).sp)
+            Spacer(Modifier.height(6.dp))
+            Text(subtitle, color = st.onHero.copy(alpha = .85f), fontSize = 15.sp, lineHeight = 22.sp, textAlign = TextAlign.Center)
         }
+        Column(
+            Modifier.graphicsLayer { translationX = shake().dp.toPx() }.padding(horizontal = 14.dp).fillMaxWidth()
+                .clip(RoundedCornerShape(32.dp)).background(st.sheet).padding(horizontal = 22.dp, vertical = 26.dp),
+            content = content
+        )
+        Spacer(Modifier.navigationBarsPadding().height(20.dp))
     }
+    if (customizing) AuthCustomizeDialog { customizing = false }
 }
 
 /* ====================================================================================================
@@ -522,6 +526,7 @@ private fun StepHeader(step: Int) {
 fun AuthScreen(register: Boolean, prefillPhone: String, onBack: () -> Unit, onSwitch: () -> Unit, onRegistered: (String) -> Unit,
                onGoogleProfile: (GoogleAuth.Outcome.NeedsProfile) -> Unit = {}, onForgot: (String) -> Unit = {}) {
     val scope = rememberCoroutineScope()
+    val appContext = LocalContext.current.applicationContext
     val haptic = LocalHapticFeedback.current
     var fullName by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf(prefillPhone) }
@@ -573,6 +578,7 @@ fun AuthScreen(register: Boolean, prefillPhone: String, onBack: () -> Unit, onSw
                 busy = false
                 if (r.ok) {
                     val created = phone.trim()
+                    offerSelfieLater(appContext)
                     password = ""; confirm = ""; fullName = ""; referral = ""; step = 0
                     Ui.notify("Account created", "Log in to continue.")
                     onRegistered(created)
@@ -600,10 +606,9 @@ fun AuthScreen(register: Boolean, prefillPhone: String, onBack: () -> Unit, onSw
     AuthPage(
         title = if (register) L("Create your account") else L("Welcome back"),
         subtitle = if (register) L("Join the MudaPay community") else L("Log in to your MudaPay account"),
-        onBack = onBack, shake = { shake.value }
+        onBack = onBack, shake = { shake.value },
+        icon = if (register) MudaIcons.Person else MudaIcons.AccountBalanceWallet, showBack = register
     ) {
-        AuthTabs(register) { if (it != register) onSwitch() }
-        Spacer(Modifier.height(18.dp))
         AnimatedVisibility(visible = register, enter = fadeIn() + expandVertically(), exit = fadeOut() + shrinkVertically()) {
             Column { StepHeader(step); Spacer(Modifier.height(16.dp)) }
         }
@@ -625,6 +630,7 @@ fun AuthScreen(register: Boolean, prefillPhone: String, onBack: () -> Unit, onSw
                             AuthField(L("Password"), password, { password = it }, MudaIcons.Lock, password = !show, keyboard = KeyboardType.Password,
                                 imeAction = ImeAction.Done, onDone = { submit() }, trailing = { PasswordToggle(show) { show = !show } })
                         }
+                        RemoteFreezeLink(phone)
                         Text(
                             L("Forgot password?"), color = st.accentDark, fontSize = 13.sp, fontWeight = FontWeight.Bold,
                             modifier = Modifier.align(Alignment.End).clickable { onForgot(phone.trim()) }.padding(top = 12.dp, bottom = 2.dp, start = 6.dp)

@@ -163,6 +163,9 @@ fun ForgotPasswordScreen(prefill: String, onBack: () -> Unit, onDone: (String) -
             Column { Spacer(Modifier.height(14.dp)); InfoBanner(lastError, Danger, MudaIcons.ErrorOutline) }
         }
         Spacer(Modifier.height(18.dp))
+        var bySelfie by remember { mutableStateOf(false) }
+        if (bySelfie) SelfieDialog(true, prefill) { bySelfie = false }
+        TextButton(onClick = { bySelfie = true }, modifier = Modifier.fillMaxWidth()) { Text(L("Recover with selfie"), color = st.accentDark, fontWeight = FontWeight.Bold) }
         AuthButton(
             if (step == 0) softCase(L("SEND CODE")) else softCase(L("RESET PASSWORD")),
             { if (step == 0) sendCode() else reset() }, loading = busy, arrow = step == 0

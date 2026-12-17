@@ -100,6 +100,7 @@ private fun RequestCard(r: JSONObject, pinRequired: Boolean, onChanged: () -> Un
     var askPin by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var idem by remember { mutableStateOf(newIdemKey()) }
+    var riskAcked by remember(r.str("reference")) { mutableStateOf(false) }   // fraud layer: "I understand the risk" (sent as risk_ack)
     var details by remember { mutableStateOf(false) }
 
     fun doPay(pin: String) {
@@ -108,6 +109,7 @@ private fun RequestCard(r: JSONObject, pinRequired: Boolean, onChanged: () -> Un
         scope.launch {
             val body = JSONObject().put("expected_pay", p.dbl("amount"))
             if (pin.isNotEmpty()) body.put("pin", pin)
+            if (riskAcked) body.put("risk_ack", true)
             val res = Api.call("POST", "/requests/${r.int("id")}/pay", body, idem = idem)
             busy = false
             if (res.ok) {
@@ -120,7 +122,7 @@ private fun RequestCard(r: JSONObject, pinRequired: Boolean, onChanged: () -> Un
             } else {
                 if (res.http != 0) idem = newIdemKey()
                 Ui.notify("Payment request", res.message)
-                if (res.code == "rate_changed" || res.code == "request_closed") onChanged()   // reload so the new amount / state is shown
+                if (res.code == "rate_changed" || res.code == "request_closed" || res.code == "risk_confirm_required") { riskAcked = false; onChanged() }   // reload so the new amount / state is shown
             }
         }
     }
@@ -179,8 +181,11 @@ private fun RequestCard(r: JSONObject, pinRequired: Boolean, onChanged: () -> Un
                 if (pay.bool("cross_border") || pay.dbl("fee") > 0) {
                     Text("${L("They receive")} ${money(symbol, pay.dbl("receive_amount"))} • ${L("Fee")}: ${money(pay.str("symbol"), pay.dbl("fee"))}", color = Muted, fontSize = 12.sp)
                 }
+                RiskAckRow(r.optJSONObject("safety"), riskAcked) { riskAcked = it }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PrimaryButton("PAY ${money(pay.str("symbol"), pay.dbl("amount"))}", { confirm = true }, Modifier.weight(1f), loading = busy, icon = MudaIcons.NorthEast)
+                    PrimaryButton("PAY ${money(pay.str("symbol"), pay.dbl("amount"))}", {
+                        if (Safety.needsAck(r.optJSONObject("safety")) && !riskAcked) Ui.notify("Payment request", "Tick the box to confirm you understand the risk.") else confirm = true
+                    }, Modifier.weight(1f), loading = busy, icon = MudaIcons.NorthEast)
                     PrimaryButton("DECLINE", { close("decline", "Request declined.") }, Modifier.weight(0.6f), enabled = !busy, color = DarkFill)
                 }
             } else {

@@ -136,7 +136,6 @@ fun SendMoneyScreen(nav: (String) -> Unit) {
         if (sent != null) {
             SentCard(sent, symbol, onAgain = { done = null }, onDone = { nav("Home") })
         } else {
-            PrimaryButton(softCase(L("PICK FROM CONTACTS")), { nav("Contacts") }, icon = MudaIcons.Contacts)
             PrimaryButton(softCase(L("SCAN QR TO PAY")), { nav("Scan") }, color = Dark, icon = MudaIcons.QrCodeScanner)
             Remote(call = { Api.call("GET", "/transfers/rules") }) { rules, _ ->
                 SendForm(rules, nav) { res -> done = res; recentKey++ }
@@ -199,6 +198,7 @@ private fun SendForm(rules: JSONObject, nav: (String) -> Unit, onSent: (JSONObje
     var note by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
+    var pending by remember { mutableStateOf<Pair<Long, String>?>(null) }
     var idem by remember { mutableStateOf(newIdemKey()) }
     var fromQr by remember { mutableStateOf(false) }
     var fromCoach by remember { mutableStateOf(false) }
@@ -206,6 +206,7 @@ private fun SendForm(rules: JSONObject, nav: (String) -> Unit, onSent: (JSONObje
     var biz by remember { mutableStateOf<JSONObject?>(null) }
     var quote by remember { mutableStateOf<JSONObject?>(null) }
     var quoting by remember { mutableStateOf(false) }
+    var riskAcked by remember(found) { mutableStateOf(false) }          // fraud layer: "I understand the risk" (sent as risk_ack)
     val pinRequired = rules.bool("pin_required")
     var askPin by remember { mutableStateOf(false) }
 
@@ -325,10 +326,12 @@ private fun SendForm(rules: JSONObject, nav: (String) -> Unit, onSent: (JSONObje
                     Text(L("Enter an amount to see what ${f.str("name")} will receive in $recvSymbol. Fee: ${fmtRate(feePct)}%."), color = Muted, fontSize = 12.sp)
                 }
             }
+            RiskAckRow(f.optJSONObject("safety"), riskAcked) { riskAcked = it }
             InputField("Note (optional)", note, { note = it.take(120) })
             PrimaryButton("SEND MONEY", {
                 val amt = amount.toLongOrNull() ?: 0L
                 when {
+                    Safety.needsAck(f.optJSONObject("safety")) && !riskAcked -> Ui.notify("Send money", "Tick the box to confirm you understand the risk.")
                     amt < min -> Ui.notify("Send money", "The minimum transfer is ${money(symbol, min.toDouble())}.")
                     amt > Session.balance -> Ui.notify("Send money", "Insufficient balance.")
                     amt > remaining -> Ui.notify("Send money", "This is above your daily sending limit. You can still send ${money(symbol, remaining)} today.")
@@ -348,6 +351,7 @@ private fun SendForm(rules: JSONObject, nav: (String) -> Unit, onSent: (JSONObje
             val body = JSONObject().put("phone", phone.trim()).put("amount", amt).put("note", note.trim()).put("country", f.str("country"))
             if (q != null) body.put("expected_receive", q.dbl("receive_amount"))
             if (pin.isNotEmpty()) body.put("pin", pin)
+            if (riskAcked) body.put("risk_ack", true)
             val r = Api.call("POST", "/transfers", body, idem = idem)
             busy = false
             if (r.ok) {
@@ -362,12 +366,17 @@ private fun SendForm(rules: JSONObject, nav: (String) -> Unit, onSent: (JSONObje
                 if (r.http != 0) idem = newIdemKey()
                 // the rate moved while the member was reading: show the new figures and let him confirm again
                 if (r.code == "rate_changed") r.error?.optJSONObject("quote")?.let { quote = it }
+                // the server found the payment riskier than the lookup said: show the new warnings and ask for the box again
+                if (r.code == "risk_confirm_required") r.error?.optJSONObject("safety")?.let { found = JSONObject(f.toString()).put("safety", it) }
                 Ui.notify("Send money", r.message)
             }
         }
     }
 
-    if (askPin) PinPromptDialog("Confirm transfer", onDismiss = { askPin = false }) { pin -> askPin = false; submit(amount.toLongOrNull() ?: 0L, pin) }
+    if (askPin) PinPromptDialog("Confirm transfer", onDismiss = { askPin = false }) { pin -> askPin = false; pending = (amount.toLongOrNull() ?: 0L) to pin }
+
+    // short cancel window: nothing leaves the phone until the countdown ends
+    pending?.let { (a, p) -> CancelWindow(money(symbol, a.toDouble()), found?.str("name").orEmpty(), onCancel = { pending = null }) { pending = null; submit(a, p) } }
 
     if (confirm && f != null) {
         val amt = amount.toLongOrNull() ?: 0L
@@ -398,7 +407,7 @@ private fun SendForm(rules: JSONObject, nav: (String) -> Unit, onSent: (JSONObje
             confirmButton = {
                 TextButton(onClick = {
                     confirm = false
-                    AppLock.requireForPayment(ctx.findActivity(), "Confirm transfer", "Confirm it's you to send this money") { if (pinRequired) askPin = true else submit(amt, "") }
+                    AppLock.requireForPayment(ctx.findActivity(), "Confirm transfer", "Confirm it's you to send this money") { if (pinRequired) askPin = true else pending = amt to "" }
                 }) { Text(L("Send"), color = GreenDark, fontWeight = FontWeight.Bold) }
             },
             dismissButton = { TextButton(onClick = { confirm = false }) { Text(L("Cancel"), color = Muted) } }
@@ -457,4 +466,21 @@ fun ReceiveMoneyScreen(nav: (String) -> Unit) {
         TransferList("in", 0)
         Spacer(Modifier.height(8.dp))
     }
+}
+
+@Composable
+private fun CancelWindow(amount: String, name: String, onCancel: () -> Unit, onSend: () -> Unit) {
+    var left by remember { mutableStateOf(8) }
+    val send by rememberUpdatedState(onSend)
+    LaunchedEffect(Unit) {
+        while (left > 0) { kotlinx.coroutines.delay(1000); left-- }
+        send()
+    }
+    AlertDialog(
+        onDismissRequest = {}, containerColor = Panel,
+        title = { Text("${L("Sending in")} ${left}s", fontWeight = FontWeight.Bold) },
+        text = { Text("$amount → $name", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onCancel) { Text(L("Cancel transfer"), color = Danger, fontWeight = FontWeight.Bold) } }
+    )
 }

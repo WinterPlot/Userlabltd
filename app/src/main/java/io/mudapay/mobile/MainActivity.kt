@@ -80,6 +80,7 @@ class MainActivity : AppCompatActivity() {
     private fun routeFrom(i: Intent?) {
         InboxMsg.from(i)?.let { Ui.openMessage = it }
         i?.getStringExtra("route")?.let { Ui.pendingRoute = it }
+        PayLinkNav.from(i)?.let { PayLinkNav.code = it; Ui.pendingRoute = "PayLink" }   // a payment link tapped in WhatsApp / a browser
     }
 }
 
@@ -145,19 +146,20 @@ private fun authDepth(s: String) = when (s) { "Welcome" -> 0; "Login", "Register
 
 @Composable
 private fun AuthFlow() {
-    var screen by remember { mutableStateOf("Welcome") }
+    val prefs = LocalContext.current.getSharedPreferences("onboarding", 0)
+    var screen by remember { mutableStateOf(if (prefs.getBoolean("seen", false)) "Login" else "Welcome") }
+    LaunchedEffect(Unit) { prefs.edit().putBoolean("seen", true).apply() }   // welcome is shown on the first visit only
     var phone by remember { mutableStateOf("") }
     var google by remember { mutableStateOf<GoogleAuth.Outcome.NeedsProfile?>(null) }
     LaunchedEffect(screen) { ErrorReporter.screen = "Auth:$screen" }   // crash / error reports say which screen the member was on
     SystemBars(darkIcons = AuthTheme.s.heroIsLight)
-    BackHandler(enabled = screen != "Welcome") { screen = if (screen == "Forgot") "Login" else "Welcome" }
+    BackHandler(enabled = screen != "Welcome" && screen != "Login") { screen = "Login" }
     val toProfile: (GoogleAuth.Outcome.NeedsProfile) -> Unit = { google = it; screen = "GoogleProfile" }
     // the living gradient is drawn once here; screens slide over it. Login <-> Register share one key so only the form animates.
     AuthBackdrop(full = screen == "Welcome") {
         AnimatedContent(
             targetState = screen,
             modifier = Modifier.fillMaxSize(),
-            contentKey = { if (it == "Login" || it == "Register") "Auth" else it },
             transitionSpec = {
                 val fwd = authDepth(targetState) >= authDepth(initialState)
                 val spec = tween<androidx.compose.ui.unit.IntOffset>(430, easing = FastOutSlowInEasing)
@@ -170,7 +172,7 @@ private fun AuthFlow() {
         ) { s ->
             when (s) {
                 "Login" -> AuthScreen(false, phone, { screen = "Welcome" }, { screen = "Register" }, {}, toProfile, onForgot = { p -> phone = p; screen = "Forgot" })
-                "Register" -> AuthScreen(true, "", { screen = "Welcome" }, { screen = "Login" }, { p -> phone = p; screen = "Login" }, toProfile)
+                "Register" -> AuthScreen(true, "", { screen = "Login" }, { screen = "Login" }, { p -> phone = p; screen = "Login" }, toProfile)
                 "Forgot" -> ForgotPasswordScreen(phone, { screen = "Login" }) { p -> phone = p; screen = "Login" }
                 "GoogleProfile" -> {
                     val g = google
@@ -185,6 +187,9 @@ private fun AuthFlow() {
 /* ------------------------------------------------------------------ signed in */
 @Composable
 private fun SignedIn() {
+    SelfieOffer()
+    val seenCtx = LocalContext.current
+    LaunchedEffect(Unit) { seenCtx.getSharedPreferences("onboarding", 0).edit().putBoolean("seen", true).apply() }
     var error by remember { mutableStateOf<String?>(null) }
     var errOffline by remember { mutableStateOf(false) }
     var tick by remember { mutableIntStateOf(0) }
@@ -356,7 +361,10 @@ private fun MainShell() {
                 composable("Scan") { NeedsInternet { ScanPayScreen(::nav) } }
                 composable("Merchant") { NeedsInternet { MerchantScreen(::nav) } }
                 composable("ShopMode") { NeedsInternet { ShopModeScreen(::nav) } }
-                composable("Contacts") { NeedsInternet { ContactsScreen(::nav) } }
+                composable("Staff") { NeedsInternet { StaffScreen(::nav) } }
+                composable("Shops") { ShopsScreen() }
+                composable("PayLinks") { NeedsInternet { PayLinksScreen(::nav) } }
+                composable("PayLink") { NeedsInternet { PayLinkScreen(::nav) } }
                 composable("Deposit") { NeedsInternet { DepositScreen(::nav) } }
                 composable("CryptoPay") { NeedsInternet { CryptoPayScreen(::nav) } }
                 composable("AgentDesk") { NeedsInternet { AgentDeskScreen() } }

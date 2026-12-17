@@ -13,6 +13,7 @@ class MudaApp : Application() {
                 android.content.pm.PackageManager.DONT_KILL_APP)
         } catch (_: Throwable) { }
         AppLanguage.init(this)
+        Narrator.init(this)
         AuthTheme.load(this)
         MudaTheme.load(this)
         Push.init(this)

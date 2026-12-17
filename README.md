@@ -11,8 +11,9 @@ package (`README_SERVER.md`, `README_API.md`). The route list used by the app is
 
 **Money**
 - Wallet in the member's own currency, history with filters, receipts (image / PDF / WhatsApp), statements.
-- Send money (same country and cross-border with a live quote), contacts picker, payment requests, group / split requests.
+- Send money (same country and cross-border with a live quote), payment requests, group / split requests.
 - Scan to pay and Receive with dot-style QR codes (`mudapay://pay?...`), merchant shop mode with verified business name.
+- Payment links: a business creates a link, sends it on WhatsApp and is paid when the customer opens it in MudaPay (`PayLinks.kt`; links open from `https://<site>/pay/CODE` or `mudapay://paylink?c=CODE`).
 - Deposits: mobile money (Payfonte, Lumicash, Airtel Money), card (Visa / Mastercard via hosted checkout), crypto (NOWPayments).
 - Withdrawals: mobile money, crypto, or cash through MudaPay agents and bureaus (with an agent locator map).
 - Mandatory 4 to 6 digit transaction PIN for transfers, requests and withdrawals.
@@ -130,7 +131,7 @@ Money calls carry an `Idempotency-Key` and are retried only when the request nev
 **3.11** KYC document scan; Honeycoin removed; alphabetical country list; crypto-only countries handled automatically.
 **3.9 – 3.10** Profile photos, merchant payments and shop mode.
 **3.5** Full visual redesign.
-**3.0 – 3.4** Cross-border transfers, mandatory transaction PIN, payment requests, group requests, agents and bureaus, phone contacts.
+**3.0 – 3.4** Cross-border transfers, mandatory transaction PIN, payment requests, group requests, agents and bureaus.
 **2.x** Scan to pay and dot QR codes, share-the-app and Muda AI captions, voice chat with Muda AI, Continue with Google, push notifications, app lock, offline mode, send / receive money, crypto deposits.
 
 ### Connect external wallet (WalletConnect / Reown AppKit)

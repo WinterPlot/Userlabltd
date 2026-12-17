@@ -217,6 +217,8 @@ private fun MerchantDashboard(profile: JSONObject, nav: (String) -> Unit, editin
     }
 
     PrimaryButton(softCase(L("OPEN SHOP MODE")), { nav("ShopMode") }, icon = MudaIcons.NotificationsActive)
+    PrimaryButton(softCase(L("PAYMENT LINKS")), { nav("PayLinks") }, color = DarkFill, icon = MudaIcons.Link)
+    Text(L("Send a payment link on WhatsApp and get paid without meeting the customer."), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
     Text(L("Shop mode keeps the screen on and plays a sound with a big card every time a customer pays you."), color = Muted, fontSize = 12.sp, lineHeight = 17.sp)
 
     // fixed QR
@@ -309,6 +311,7 @@ fun ShopModeScreen(nav: (String) -> Unit) {
                     for (t in fresh) {
                         flash = t; flashTick++
                         TxSound.play("tr:" + Sales.key(t))
+                        Narrator.transaction("payment_transfer_in", money(Session.user?.str("symbol").orEmpty(), t.dbl("amount")))
                         vibrateOnce(ctx)
                         Session.balance = Session.balance + t.dbl("amount")
                     }

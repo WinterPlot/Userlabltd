@@ -14,14 +14,15 @@
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
-    <!-- Pick contacts to send money: the phone book is read only after the member taps LOAD PHONE CONTACTS and agrees. -->
-    <uses-permission android:name="android.permission.READ_CONTACTS"/>
     <!-- Agent locator: sorts agents and bureaus by distance. Optional: without it the map lists them by town. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-feature android:name="android.hardware.location" android:required="false"/>
     <!-- Android 11+: lets the share screen list the apps that can receive the APK or a text. -->
     <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
         <intent>
             <action android:name="android.intent.action.SEND"/>
             <data android:mimeType="*/*"/>
@@ -65,6 +66,19 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="mudapay-wc" android:host="request"/>
+            </intent-filter>
+            <!-- Payment links: https://<site>/pay/CODE (shared on WhatsApp) and mudapay://paylink?c=CODE (the "Pay in MudaPay" button of the web page). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="mudapay" android:host="paylink"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="${siteHost}" android:pathPrefix="/pay/"/>
             </intent-filter>
             <!-- Long-press the app icon: Send / Scan / Receive. -->
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>

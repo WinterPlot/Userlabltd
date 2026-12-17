@@ -223,6 +223,7 @@ fun SettingsScreen(nav: (String) -> Unit) {
         "limits" -> SettingsLimits()
         "notifications" -> SettingsPane { PushSettings() }
         "account" -> SettingsPane { DeleteAccountSection() }
+        "narrator" -> SettingsPane { NarratorSettings() }
         else -> SettingsHome(nav)
     }
 }
@@ -235,7 +236,6 @@ fun SettingsPane(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 private fun SettingsHome(nav: (String) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 4.dp, bottom = 28.dp)) {
-        ListRow(L("Contacts"), MudaIcons.Contacts, { nav("Contacts") })
         ListRow(L("Connect external wallet"), MudaIcons.Link, { nav("ExternalWallet") })
         ListRow(L("Share the app"), MudaIcons.Share, { nav("ShareApp") })
         ListRow(L("Support center"), MudaIcons.SupportAgent, { nav("Support") })
@@ -243,6 +243,7 @@ private fun SettingsHome(nav: (String) -> Unit) {
         ListRow(L("Preferences"), MudaIcons.Settings, { Ui.settingsPage = "preferences" })
         ListRow(L("Security"), MudaIcons.Lock, { Ui.settingsPage = "security" })
         ListRow(L("Notifications"), MudaIcons.Notifications, { Ui.settingsPage = "notifications" })
+        ListRow(L("Narrator"), MudaIcons.NotificationsActive, { Ui.settingsPage = "narrator" })
         ListRow(L("Account"), MudaIcons.Badge, { Ui.settingsPage = "account" })
         ListDivider()
         ListRow(L("About MudaPay"), MudaIcons.Info, { nav("About") })
@@ -273,6 +274,10 @@ private fun SettingsPreferences() {
 
 @Composable
 private fun SettingsSecurity() {
+    var selfie by remember { mutableStateOf(false) }
+    if (selfie) SelfieDialog(false) { selfie = false }
+    FreezeCard()
+    ListRow(L("Recovery selfie"), MudaIcons.Person, { selfie = true })
     val scope = rememberCoroutineScope()
     var current by remember { mutableStateOf("") }
     var newPw by remember { mutableStateOf("") }

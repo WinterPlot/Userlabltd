@@ -81,13 +81,6 @@ private val PRIVACY = listOf(
             "Votre sécurité : toute personne qui voit votre position peut savoir où vous êtes. Ne la partagez que si cela vous convient, et désactivez-la si le fait d’être localisé peut vous mettre en danger.",
             "Suppression du compte : supprimer votre compte supprime aussi vos données de localisation et votre journal de consentement."),
         link = null),
-    LegalSection(null, "Phone contacts (Optional)", badge = "OPT-IN", id = "contacts",
-        body = "The app never reads your phone book on its own. It happens only when you tap “Load phone contacts” in the Contacts screen, allow the Android contacts permission and confirm.",
-        bullets = listOf(
-            "What we collect: the name and phone number of each contact (up to 3,000), saved on our server and linked to your account only.",
-            "What we use it for: showing you which of your contacts already use MudaPay so you can send them money, and letting you invite the others. Nothing else.",
-            "Who can see it: only you. Your contacts are never shown to other members, sold, used for advertising or shared with third parties. A contact who uses MudaPay is shown to you with their public name only.",
-            "Removal: “Remove my contacts from MudaPay” in the Contacts screen deletes everything at once, and deleting your account deletes it too.")),
     LegalSection(null, "The Silent-Wallet System",
         body = "Your financial data is encrypted using our Silent-Wallet protocol. We never share your withdrawal history or earning patterns with third-party advertisers. Your money is your business."),
     LegalSection(null, "Crash and error reports", id = "error-reports",
