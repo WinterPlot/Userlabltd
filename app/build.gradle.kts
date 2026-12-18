@@ -22,7 +22,7 @@ android {
         applicationId = "io.mudapay.mobile"
         minSdk = 23
         targetSdk = 35
-        versionCode = 38
+        versionCode = 41
         versionName = "3.18.0"
         // OpenCV ships native code for every CPU; keep the two that real phones use so the APK does not grow by ~40 MB.
         // (x86 emulators: remove this line, or use an arm64 emulator image.)
@@ -93,6 +93,8 @@ dependencies {
     implementation("androidx.credentials:credentials:1.3.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+    // Google birthday permission during sign-up (AuthorizationClient)
+    implementation("com.google.android.gms:play-services-auth:21.3.0")
     implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
     implementation("com.google.firebase:firebase-messaging")
     // KYC document scanner: OpenCV finds, crops and straightens the document and measures photo quality; ML Kit reads the text ON the phone

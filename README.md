@@ -1,7 +1,9 @@
 # MudaPay for Android
 
+> **AI assistants and new developers: read `AI_HANDOFF.md` first.** It says where the project stands and how to continue.
+
 Native Android wallet app (Kotlin + Jetpack Compose) for members in 34 African countries.
-Package `io.mudapay.mobile` · version **3.14.1** (versionCode 34) · minSdk 23 · targetSdk 35.
+Package `io.mudapay.mobile` · version **3.18.0** (versionCode 41) · minSdk 23 · targetSdk 35.
 
 The app talks only to the MudaPay server over HTTPS (`<site>/api/v1`). Every money rule (balances, fees, limits,
 rewards, rates) is decided by the server; the app displays what the server returns. Server docs live in the server
@@ -73,24 +75,63 @@ openssl x509 -in ca.pem -pubkey -noout | openssl pkey -pubin -outform der | open
 ```
 Use `sha256/<value>` and always add a second backup pin. A wrong pin blocks every user until they update.
 
-## Build
+## Build and release system (GitHub Actions, signed release only)
 
-**Android Studio:** open the project, sync Gradle, run `app`.
+We build **only signed release APKs**, on GitHub, driven from Termux on the phone. There is no debug build in CI.
 
-**GitHub Actions:** push to `main`. The **Android build** workflow builds the APK and uploads it as the `MudaPay-debug-apk` artifact; the `build-reports` artifact is uploaded on failure.
-Add these repository secrets so every build is signed with the same key and push works:
-`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`, `GOOGLE_SERVICES_JSON`.
-No keystore yet? Run **Create signing key (run once)** from the Actions tab, copy the values it prints into the secrets, then delete the artifact.
+**Repository:** `WinterPlot/Userlabltd` (branch `main`). Workflow: `.github/workflows/android.yml`.
 
-**Release build:** `gradle :app:assembleRelease` (R8 minify and resource shrinking are on, signed with the `mudapay` key).
-The APK targets `arm64-v8a` and `armeabi-v7a` only (OpenCV native libraries). Keep the same keystore forever: Android refuses updates signed with a different key.
+**Signing key.** One key signs every build, forever (alias `mudapay`, PKCS12). It lives in four GitHub Actions secrets:
+`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` (plus optional `GOOGLE_SERVICES_JSON`).
+The workflow decodes `KEYSTORE_BASE64` to `app/mudapay.keystore` and `app/build.gradle.kts` signs with it. If the secret is missing the build stops with a clear message (an unsigned APK cannot be installed).
+Never regenerate or replace the key: Android refuses updates signed with a different key, and every member would have to uninstall.
+
+**Key fingerprints** (public values, safe to share; used in Firebase and Google Cloud):
+
+- SHA-1: `C3:29:C0:A5:AB:CA:E5:F5:04:CE:04:A5:46:00:EA:49:75:27:89:35`
+- SHA-256: `34:E6:13:BA:E6:A4:9B:29:D0:99:2D:42:47:37:D2:BE:7E:88:E2:CE:AC:28:4C:6C:1D:DB:A1:05:D5:04:F7:EF`
+
+**Backup.** The key file, its password and the fingerprints are kept in `signing-private/` inside the full app zip. That folder is listed in `.gitignore` and must never be pushed or shared. Keep a second private copy (cloud drive or another device). GitHub never shows secrets back.
+
+**Publish a new version (Termux).**
+
+1. Raise `versionCode` (and `versionName`) in `app/build.gradle.kts`. It must be higher than the published build.
+2. Push: `git add -A && git commit -m "message" && git push origin HEAD`
+3. Build and download:
+   ```
+   sleep 15
+   ID=$(gh run list --workflow android.yml --limit 1 --json databaseId -q '.[0].databaseId')
+   gh run watch $ID --exit-status && gh run download $ID -n MudaPay-release-apk -D ~/storage/downloads/MudaPay_Release
+   ```
+4. Upload that APK in the server admin (App updates). Members get the in-app update prompt and install over the old app.
+5. If the build fails: `gh run view $ID --log-failed | tail -40`. If the push is refused for the workflow file: `gh auth refresh -h github.com -s workflow`.
+
+**Setting the secrets again (only if the secrets were deleted).** From the extracted `signing-private/` folder:
+```
+R=WinterPlot/Userlabltd
+base64 -w0 mudapay.keystore | gh secret set KEYSTORE_BASE64 -R $R
+gh secret set KEYSTORE_PASSWORD -R $R < password.txt
+gh secret set KEY_ALIAS -R $R --body "mudapay"
+gh secret set KEY_PASSWORD -R $R < password.txt
+gh secret list -R $R
+```
+
+**What the workflow does:** checks out, installs Java 17 and Gradle 8.10.2, writes `google-services.json` from the secret if present (otherwise the file in the repo is used), writes the keystore, runs `gradle :app:assembleRelease` (R8 minify and resource shrinking on), prints the APK's SHA-1 and SHA-256, and uploads the `MudaPay-release-apk` artifact. On failure it uploads `build-reports`.
+
+**Android Studio:** open the project, sync Gradle, run `app` (local debug runs are only for developers).
+The APK targets `arm64-v8a` and `armeabi-v7a` only (OpenCV native libraries).
+
+**First install after a key change:** members must uninstall once; later updates install over the app.
 
 ## Google sign-in setup
+
+**Auto-fill at first Google sign-up (3.18.0, versionCode 41):** the full name comes from Google (editable), the Google profile picture is copied to the MudaPay profile photo when the member has none, and the date of birth is typed by the member (Settings > Account > Date of birth, custom `Birthday` screen, saved with `POST /account/birthday`). Optional: the date can instead be read from Google's birthday permission (`GoogleAuth.ASK_BIRTHDAY`, off) and read by the server (stored in `member_birthdays`, returned as `birth_date` by `/me`). The phone number must still be typed: the account is based on it. Needs the People API enabled and the `user.birthday.read` scope added in Google Cloud, plus the SQL file in the server zip. Details and caveats (unverified-app screen, 100-user cap): `AI_HANDOFF.md` section 3. Switch off with `GoogleAuth.ASK_BIRTHDAY = false`.
 
 1. Google Cloud Console → **OAuth consent screen**: fill app name, support e-mail and logo, then **publish** the app (in "Testing", only listed test users can sign in).
 2. Credentials → **OAuth client ID → Web application**. Put its ID in `Config.GOOGLE_WEB_CLIENT_ID` and in `db/google_config.php` on the server.
 3. Credentials → **OAuth client ID → Android**: package `io.mudapay.mobile` and the SHA-1 of the signing key. Create one per key (your CI key, and the Play App Signing key from Play Console → App integrity).
-   The CI log prints the APK's SHA-1 in the step **Show the APK's SHA-1**.
+   The CI log prints the release APK's SHA-1 and SHA-256 in the step **Show the release APK's SHA-1 and SHA-256**; they must equal the fingerprints above.
+   Also add both fingerprints in **Firebase Console → Project settings → Your apps → io.mudapay.mobile → Add fingerprint** (project `mudapay`). Keep the old fingerprint entries; wait a few minutes for Google to apply the change.
 4. Test with a real Google account on a real phone with Google Play services.
 
 Troubleshooting: "Google sign-in is not available right now" means a wrong Web client ID or an unregistered SHA-1 (`adb logcat -s MudaPay`). "No Google account was found" means the phone has no Google account.
@@ -118,10 +159,11 @@ Money calls carry an `Idempotency-Key` and are retried only when the request nev
 ## Release checklist
 
 - [ ] `versionCode` is higher than the published build and the APK is signed with the production keystore.
-- [ ] Release APK built with `assembleRelease` (the CI workflow produces a debug build, which Google Play refuses).
+- [ ] Release APK built by the CI workflow (`assembleRelease`); there is no debug build.
 - [ ] `Config.DEBUG_TOOLS = false`.
 - [ ] `SITE` points to the production server; `GOOGLE_WEB_CLIENT_ID` matches the server; the Google OAuth app is published and the production SHA-1 is registered.
 - [ ] Server side go-live items done (see `README_SERVER.md`, "Go-live checklist").
+- [ ] The new key's SHA-1 and SHA-256 are registered in Firebase and in the Google Cloud Android OAuth client.
 - [ ] Upload the APK in the server admin (App updates) and check the download page and the in-app update prompt.
 
 ## Release notes

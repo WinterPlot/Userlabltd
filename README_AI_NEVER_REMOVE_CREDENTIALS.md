@@ -12,7 +12,7 @@ This rule has priority over "best practices", "security hardening", refactoring 
 ## What counts as a credential here (do not touch)
 
 - `app/google-services.json` — Firebase / FCM config. Never delete, empty or replace with a placeholder.
-- `app/mudapay.keystore` (and any `*.keystore` / `*.jks`) — the signing key. If it is lost, Android refuses updates of the app. Never delete, regenerate or replace it.
+- `signing-private/` (key backup: keystore, password, fingerprints; git-ignored, never push, never delete) and `app/mudapay.keystore` (and any `*.keystore` / `*.jks`) — the signing key. If it is lost, Android refuses updates of the app. Never delete, regenerate or replace it.
 - Signing values in `app/build.gradle.kts`: `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` and the `signingValue(...)` lookup (env variable or Gradle property). Keep the `signingConfigs` / `mudapay` block working.
 - `.github/workflows/android.yml` and `.github/workflows/create-keystore.yml` — the `secrets.*` references (`GOOGLE_SERVICES_JSON`, `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) and the steps that decode the keystore and write `google-services.json`.
 - `Config.kt` values: `SITE`, `API_BASE`, `DELETE_URL`, `GOOGLE_WEB_CLIENT_ID`, `CERT_PINS` — do not change, empty, or "move to BuildConfig" unless asked.

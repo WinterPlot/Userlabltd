@@ -17,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -147,6 +148,7 @@ private fun DashboardContent(d: JSONObject, claimMsg: String?, nav: (String) -> 
                 onClick = { nav("History") }
             )
             if (claimMsg != null) InfoBanner(claimMsg, GreenDark, MudaIcons.CheckCircle)
+            FirstWeekCard(d.optJSONObject("first_week") ?: JSONObject(), nav)
             QuickActions(nav)
             MarketHomeCard(nav)
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -204,6 +206,160 @@ private fun WalletIdRow(wallet: String) {
         IconButton(onClick = { copyToClipboard(ctx, "Wallet ID", wallet); Ui.notify("Copied", "Wallet ID copied.") }, enabled = wallet.isNotEmpty()) {
             Icon(MudaIcons.ContentCopy, L("Copy"), tint = GreenDark)
         }
+    }
+}
+
+/* ------------------------------------------------------------------ first-week activation checklist */
+/**
+ * Progress card on Home. Shown only while the member still has incomplete setup steps.
+ * Steps: photo · date of birth · transaction PIN · KYC · first deposit.
+ * Tapping a step opens the right screen so sign-ups convert into active users faster.
+ */
+@Composable
+private fun FirstWeekCard(fw: JSONObject, nav: (String) -> Unit) {
+    if (fw.length() == 0 || fw.bool("complete")) return
+    val total = fw.int("total").coerceAtLeast(5)
+    val hasPhoto = fw.bool("has_photo") || !Avatars.mine.isNullOrBlank()
+    val hasBirthday = fw.bool("has_birthday") || savedBirthDate().isNotEmpty()
+    val hasPin = fw.bool("has_pin") || (Session.user?.optBoolean("pin_enabled", false) == true)
+    val kycStatus = fw.str("kyc_status", "none")
+    val kycDone = fw.bool("kyc_done") || kycStatus == "verified"
+    val kycPending = kycStatus == "pending"
+    val hasDeposit = fw.bool("has_deposit")
+
+    // Recompute live so the card updates as soon as the member finishes a step this session.
+    val liveDone = listOf(hasPhoto, hasBirthday, hasPin, kycDone, hasDeposit).count { it }
+    if (liveDone >= total) return
+    val liveProgress = liveDone.toFloat() / total.toFloat()
+
+    val title = when {
+        liveDone == 0 -> L("Finish your setup")
+        liveDone >= total - 1 -> L("Almost there!")
+        else -> L("Your first week")
+    }
+    val subtitle = when {
+        liveDone == 0 -> L("A few quick steps unlock higher limits and smoother transfers.")
+        liveDone >= total - 1 -> L("One step left — then you're fully set up.")
+        else -> "$liveDone of $total " + L("done") + " · " + L("keep going")
+    }
+
+    Column(Modifier.fillMaxWidth().card().padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.size(44.dp).background(GreenFill.copy(alpha = 0.18f), RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(MudaIcons.TaskAlt, null, tint = GreenDark, modifier = Modifier.size(24.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, color = Dark, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(subtitle, color = Muted, fontSize = 12.sp, lineHeight = 16.sp)
+            }
+            Text("$liveDone/$total", color = GreenDark, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        }
+
+        Spacer(Modifier.height(14.dp))
+        Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(50)).background(Soft)) {
+            Box(
+                Modifier
+                    .fillMaxWidth(liveProgress.coerceIn(0.04f, 1f))
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(50))
+                    .background(Brush.horizontalGradient(listOf(GreenFill, Green)))
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        Text("${(liveProgress * 100).toInt()}% " + L("complete"), color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Medium)
+
+        Spacer(Modifier.height(12.dp))
+        FirstWeekStepRow(
+            L("Add a photo"), L("Helps friends recognise you"),
+            hasPhoto, false, MudaIcons.Person
+        ) { nav("Profile") }
+        FirstWeekStepRow(
+            L("Add date of birth"), L("Required for account safety"),
+            hasBirthday, false, MudaIcons.CalendarMonth
+        ) { nav("Birthday") }
+        FirstWeekStepRow(
+            L("Set transaction PIN"), L("Protects sends and withdrawals"),
+            hasPin, false, MudaIcons.Lock
+        ) { Ui.settingsPage = "security"; nav("Settings") }
+        FirstWeekStepRow(
+            L("Finish KYC"),
+            when {
+                kycPending -> L("ID under review")
+                kycStatus == "rejected" -> L("Please resubmit your ID")
+                else -> L("Raise your transaction limits")
+            },
+            kycDone, kycPending, MudaIcons.Badge
+        ) { Ui.settingsPage = "limits"; nav("Settings") }
+        FirstWeekStepRow(
+            L("Make a first deposit"), L("Fund your balance to start using MudaPay"),
+            hasDeposit, false, MudaIcons.AddCard
+        ) { nav("Deposit") }
+    }
+}
+
+/** One row inside the first-week progress card. */
+@Composable
+private fun FirstWeekStepRow(
+    label: String,
+    hint: String,
+    done: Boolean,
+    pending: Boolean,
+    icon: ImageVector,
+    onClick: () -> Unit
+) {
+    val bg = when {
+        done -> GreenFill.copy(alpha = 0.10f)
+        pending -> Amber.copy(alpha = 0.10f)
+        else -> Color.Transparent
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(bg)
+            .clickable(enabled = !done) { onClick() }
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            Modifier
+                .size(36.dp)
+                .background(
+                    when {
+                        done -> GreenFill.copy(alpha = 0.22f)
+                        pending -> Amber.copy(alpha = 0.18f)
+                        else -> Soft
+                    },
+                    CircleShape
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            if (done) Icon(MudaIcons.CheckCircle, null, tint = GreenDark, modifier = Modifier.size(20.dp))
+            else Icon(icon, null, tint = if (pending) Amber else Ink, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                label,
+                color = if (done) Muted else Dark,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 14.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                if (done) L("Done") else hint,
+                color = if (pending) Amber else Muted,
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        if (!done) Icon(MudaIcons.ChevronRight, null, tint = Slate, modifier = Modifier.size(20.dp))
     }
 }
 

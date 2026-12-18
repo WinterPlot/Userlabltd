@@ -21,3 +21,4 @@ captures/
 keystore.properties
 
 .DS_Store
+signing-private/

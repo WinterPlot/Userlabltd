@@ -45,6 +45,21 @@ import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
 import kotlinx.coroutines.launch
+import android.accounts.Account
+import android.app.PendingIntent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.Scope
+import com.google.android.gms.tasks.Task
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import org.json.JSONObject
 
 /**
@@ -58,10 +73,61 @@ object GoogleAuth {
     /** False until a real Web client ID is set in Config.kt: the Google buttons stay hidden and nothing else changes. */
     val available: Boolean get() = Config.GOOGLE_WEB_CLIENT_ID.endsWith(".apps.googleusercontent.com") && !Config.GOOGLE_WEB_CLIENT_ID.startsWith("PASTE_")
 
+    /** Ask Google for the member's birthday during sign-up. OFF: the member types it (Settings > Account, Birthday screen), which avoids Google's unverified-app warning. */
+    const val ASK_BIRTHDAY = false
+    private const val BIRTHDAY_SCOPE = "https://www.googleapis.com/auth/user.birthday.read"
+
+    /** Profile picture URL of the Google account that just signed in (comes with the Google ID token, no extra permission). */
+    @Volatile private var lastPicture: String = ""
+    private val bg = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    sealed interface BirthdayAccess {
+        data class Token(val token: String) : BirthdayAccess
+        data class NeedsConsent(val pending: PendingIntent) : BirthdayAccess
+        data object None : BirthdayAccess
+    }
+
+    private suspend fun <T> Task<T>.awaitResult(): T = suspendCancellableCoroutine { c ->
+        addOnSuccessListener { c.resume(it) }
+        addOnFailureListener { c.resumeWithException(it) }
+        addOnCanceledListener { c.cancel() }
+    }
+
+    /** Google's birthday permission: a token right away if already granted, else the consent screen to show. The SERVER reads the birthday with it. */
+    suspend fun birthdayAccess(activity: Activity, email: String): BirthdayAccess = try {
+        val b = AuthorizationRequest.builder().setRequestedScopes(listOf(Scope(BIRTHDAY_SCOPE)))
+        if (email.contains("@")) b.setAccount(Account(email, "com.google"))
+        val res = Identity.getAuthorizationClient(activity).authorize(b.build()).awaitResult()
+        if (res.hasResolution()) res.pendingIntent?.let { BirthdayAccess.NeedsConsent(it) } ?: BirthdayAccess.None
+        else res.accessToken?.let { BirthdayAccess.Token(it) } ?: BirthdayAccess.None
+    } catch (e: Throwable) {
+        Log.w("MudaPay", "Google birthday permission not available", e)
+        BirthdayAccess.None
+    }
+
+    /** Copies the Google profile picture into the MudaPay profile photo, only when the member has no photo yet. Never blocks sign-in. */
+    fun autoPhoto(url: String) {
+        if (url.isBlank() || !url.startsWith("https://")) return
+        bg.launch {
+            try {
+                val host = java.net.URL(url).host
+                if (!host.endsWith("googleusercontent.com")) return@launch
+                Avatars.loadMine()
+                if (Avatars.mine != null) return@launch
+                val big = url.replace(Regex("=s\\d+-c$"), "=s400-c")
+                val conn = java.net.URL(big).openConnection().apply { connectTimeout = 10000; readTimeout = 15000 }
+                val bytes = conn.getInputStream().use { it.readBytes() }
+                if (bytes.isEmpty() || bytes.size > 5_000_000) return@launch
+                val r = Api.upload("/account/avatar", Upload("file", "google.jpg", "image/jpeg", bytes))
+                if (r.ok) Avatars.setMine(r.data.str("avatar_url"))
+            } catch (e: Throwable) { Log.w("MudaPay", "Google photo not copied", e) }
+        }
+    }
+
     sealed interface Outcome {
         /** Tokens are saved and Session.signedIn is true: the root composable switches screens by itself. */
         data object SignedIn : Outcome
-        data class NeedsProfile(val profileToken: String, val name: String, val email: String) : Outcome
+        data class NeedsProfile(val profileToken: String, val name: String, val email: String, val picture: String = "") : Outcome
         data object Cancelled : Outcome
         data class Failed(val message: String) : Outcome
     }
@@ -78,7 +144,7 @@ object GoogleAuth {
             val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
             val credential = CredentialManager.create(activity).getCredential(activity, request).credential
             return if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
-                GoogleIdTokenCredential.createFrom(credential.data).idToken to null
+                GoogleIdTokenCredential.createFrom(credential.data).let { lastPicture = it.profilePictureUri?.toString() ?: ""; it.idToken } to null
             } else null to Outcome.Failed("Google sign-in did not return an account. Please try again.")
         } catch (e: GetCredentialCancellationException) {
             Log.w("MudaPay", "Google sign-in cancelled/closed", e)
@@ -116,8 +182,8 @@ object GoogleAuth {
         val r = Api.call("POST", "/auth/google", JSONObject().put("id_token", idToken).put("device", Build.MODEL ?: "Android"), auth = false)
         if (!r.ok) return Outcome.Failed(authErrorMessage(r) + if (debuggable(activity)) " [debug] ${r.code}" else "")
         return when (r.data.str("status")) {
-            "signed_in" -> if (finishSignIn(r.data)) Outcome.SignedIn else Outcome.Failed("Unexpected answer from the server.")
-            "needs_profile" -> Outcome.NeedsProfile(r.data.str("profile_token"), r.data.str("name"), r.data.str("email"))
+            "signed_in" -> if (finishSignIn(r.data)) { autoPhoto(lastPicture); Outcome.SignedIn } else Outcome.Failed("Unexpected answer from the server.")
+            "needs_profile" -> Outcome.NeedsProfile(r.data.str("profile_token"), r.data.str("name"), r.data.str("email"), lastPicture)
             else -> Outcome.Failed("Unexpected answer from the server.")
         }
     }
@@ -206,6 +272,21 @@ fun GoogleProfileScreen(info: GoogleAuth.Outcome.NeedsProfile, onBack: () -> Uni
     var canLink by remember { mutableStateOf(false) }   // the phone already has a MudaPay account: ask for its password to link
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var birthdayToken by remember { mutableStateOf("") }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { res ->
+        try { Identity.getAuthorizationClient(ctx).getAuthorizationResultFromIntent(res.data).accessToken?.let { birthdayToken = it } } catch (_: Throwable) { }
+    }
+    // Name and photo come with the Google sign-in. The birthday needs Google's own permission screen, opened here by itself.
+    LaunchedEffect(Unit) {
+        if (!GoogleAuth.ASK_BIRTHDAY) return@LaunchedEffect
+        val activity = ctx.findActivity() ?: return@LaunchedEffect
+        when (val a = GoogleAuth.birthdayAccess(activity, info.email)) {
+            is GoogleAuth.BirthdayAccess.Token -> birthdayToken = a.token
+            is GoogleAuth.BirthdayAccess.NeedsConsent -> try { consent.launch(IntentSenderRequest.Builder(a.pending).build()) } catch (_: Throwable) { }
+            GoogleAuth.BirthdayAccess.None -> {}
+        }
+    }
 
     fun submit() {
         error = null
@@ -217,10 +298,11 @@ fun GoogleProfileScreen(info: GoogleAuth.Outcome.NeedsProfile, onBack: () -> Uni
                 .put("country", country).put("device", Build.MODEL ?: "Android")
             referral.trim().toIntOrNull()?.takeIf { it > 0 }?.let { body.put("referrer", it) }
             if (canLink) body.put("password", password)
+            if (birthdayToken.isNotEmpty()) body.put("birthday_token", birthdayToken)
             val r = Api.call("POST", "/auth/google/complete", body, auth = false)
             busy = false
             if (r.ok) {
-                if (!GoogleAuth.finishSignIn(r.data)) error = "Unexpected answer from the server."
+                if (!GoogleAuth.finishSignIn(r.data)) error = "Unexpected answer from the server." else GoogleAuth.autoPhoto(info.picture)
             } else {
                 if (r.code == "phone_taken" && r.error?.bool("can_link") == true) canLink = true
                 error = authErrorMessage(r)
@@ -238,6 +320,7 @@ fun GoogleProfileScreen(info: GoogleAuth.Outcome.NeedsProfile, onBack: () -> Uni
                     if (info.email.isNotEmpty()) Text(info.email, color = Muted, fontSize = 12.sp)
                 }
             }
+            if (birthdayToken.isNotEmpty()) { Spacer(Modifier.height(8.dp)); Text(L("Your birthday will be added from your Google account."), color = Muted, fontSize = 11.sp) }
             Spacer(Modifier.height(16.dp))
             AuthField(L("Full name"), fullName, { fullName = it }, MudaIcons.Person)
             Spacer(Modifier.height(12.dp))

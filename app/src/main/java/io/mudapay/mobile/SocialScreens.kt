@@ -222,7 +222,7 @@ fun SettingsScreen(nav: (String) -> Unit) {
         "devices" -> SettingsDevices()
         "limits" -> SettingsLimits()
         "notifications" -> SettingsPane { PushSettings() }
-        "account" -> SettingsPane { DeleteAccountSection() }
+        "account" -> SettingsPane { BirthdaySettingsCard(nav); DeleteAccountSection() }
         "narrator" -> SettingsPane { NarratorSettings() }
         else -> SettingsHome(nav)
     }

@@ -304,6 +304,7 @@ private fun MainShell() {
             val title = when (route) {
                 "Settings" -> Ui.settingsPage?.let { settingsPageTitle(it) } ?: "Settings"
                 "More" -> "Menu"
+                "Birthday" -> "Date of birth"
                 "WithdrawalDetail" -> "Withdrawal"
                 "CryptoPay" -> "Crypto payment"
                 "ShopMode" -> "Shop mode"
@@ -350,6 +351,7 @@ private fun MainShell() {
                 composable("Support") { NeedsInternet { SupportScreen(::nav) } }
                 composable("Settings") { SettingsScreen(::nav) }
                 composable("ShareApp") { ShareAppScreen() }
+                composable("Birthday") { BirthdayScreen(onDone = { navController.popBackStack() }) }
                 composable("About") { AboutScreen(::nav) }
                 composable("Terms") { TermsScreen(::nav) }
                 composable("Privacy") { PrivacyScreen(::nav) }
