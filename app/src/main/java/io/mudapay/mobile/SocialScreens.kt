@@ -276,8 +276,6 @@ private fun SettingsPreferences() {
 private fun SettingsSecurity() {
     var selfie by remember { mutableStateOf(false) }
     if (selfie) SelfieDialog(false) { selfie = false }
-    FreezeCard()
-    ListRow(L("Recovery selfie"), MudaIcons.Person, { selfie = true })
     val scope = rememberCoroutineScope()
     var current by remember { mutableStateOf("") }
     var newPw by remember { mutableStateOf("") }
@@ -285,6 +283,8 @@ private fun SettingsSecurity() {
     val hasPassword = Session.user?.optBoolean("has_password", true) ?: true
     SettingsPane {
         SecurityOverview()   // security check, connected devices, transaction limits (KYC), recent security activity
+        Column(Modifier.fillMaxWidth().card().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { FreezeCard() }
+        ListRow(L("Recovery selfie"), MudaIcons.Person, { selfie = true })
         EmailVerificationSettings()
         AppLockSettings()
         TransactionPinSettings()

@@ -22,8 +22,8 @@ android {
         applicationId = "io.mudapay.mobile"
         minSdk = 23
         targetSdk = 35
-        versionCode = 41
-        versionName = "3.18.0"
+        versionCode = 42
+        versionName = "3.19.0"
         // OpenCV ships native code for every CPU; keep the two that real phones use so the APK does not grow by ~40 MB.
         // (x86 emulators: remove this line, or use an arm64 emulator image.)
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }

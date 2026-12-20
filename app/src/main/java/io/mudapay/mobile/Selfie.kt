@@ -13,6 +13,10 @@ import androidx.camera.core.ImageAnalysis
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -176,10 +180,37 @@ fun SelfieDialog(recover: Boolean, prefillPhone: String = "", skippable: Boolean
 private fun prefs(ctx: Context) = ctx.getSharedPreferences("onboarding", 0)
 fun offerSelfieLater(ctx: Context) = prefs(ctx).edit().putBoolean("selfie_offer", true).apply()
 
-/** Shown once, at the first log in after creating an account. */
+/** Shown once, at the first log in after creating an account: a full screen with two choices, Approve or Skip. */
 @Composable
 fun SelfieOffer() {
     val ctx = LocalContext.current
     var show by remember { mutableStateOf(prefs(ctx).getBoolean("selfie_offer", false)) }
-    if (show) SelfieDialog(false, skippable = true) { show = false; prefs(ctx).edit().remove("selfie_offer").apply() }
+    var camera by remember { mutableStateOf(false) }
+    fun finish() { show = false; camera = false; prefs(ctx).edit().remove("selfie_offer").apply() }
+    if (!show) return
+    if (camera) { SelfieDialog(false, skippable = true) { finish() }; return }
+    val st = AuthTheme.s
+    Dialog(onDismissRequest = { finish() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(
+            Modifier.fillMaxSize().background(Page).statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
+        ) {
+            Box(Modifier.size(96.dp).clip(CircleShape).background(st.accent.copy(alpha = .14f)), contentAlignment = Alignment.Center) {
+                Icon(MudaIcons.Person, null, tint = st.accent, modifier = Modifier.size(48.dp))
+            }
+            Spacer(Modifier.height(26.dp))
+            Text(L("Protect your account"), color = Ink, fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(10.dp))
+            Text(
+                L("Add a recovery selfie so you can get your account back if you ever lose your password. It takes a few seconds and you can change it later in Settings > Security."),
+                color = Muted, fontSize = 15.sp, lineHeight = 22.sp, textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(34.dp))
+            PrimaryButton("Approve", { camera = true }, Modifier.fillMaxWidth())
+            Spacer(Modifier.height(10.dp))
+            OutlinedButton(onClick = { finish() }, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(16.dp)) {
+                Text(L("Skip"), color = Muted, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
 }

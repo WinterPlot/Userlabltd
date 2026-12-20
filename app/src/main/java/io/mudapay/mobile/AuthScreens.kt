@@ -311,7 +311,6 @@ fun AuthTopBar(onBack: () -> Unit) {
             contentAlignment = Alignment.Center
         ) { Icon(MudaIcons.ArrowBack, L("Back"), tint = st.onHero, modifier = Modifier.size(22.dp)) }
         Spacer(Modifier.weight(1f))
-        AuthBrand()
     }
 }
 
@@ -351,16 +350,6 @@ fun AuthPage(title: String, subtitle: String, onBack: () -> Unit, shake: () -> F
             }
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 26.dp).padding(bottom = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
-                Modifier.size(84.dp).clip(RoundedCornerShape(28.dp)).background(st.onHero.copy(alpha = .12f))
-                    .border(1.dp, st.onHero.copy(alpha = .28f), RoundedCornerShape(28.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(Modifier.size(60.dp).clip(RoundedCornerShape(20.dp)).background(st.logoBg), contentAlignment = Alignment.Center) {
-                    Icon(icon, null, tint = st.logoFg, modifier = Modifier.size(30.dp))
-                }
-            }
-            Spacer(Modifier.height(18.dp))
             Text(title, color = st.onHero, fontSize = st.titleSize.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, letterSpacing = (-.5).sp)
             Spacer(Modifier.height(6.dp))
             Text(subtitle, color = st.onHero.copy(alpha = .85f), fontSize = 15.sp, lineHeight = 22.sp, textAlign = TextAlign.Center)
