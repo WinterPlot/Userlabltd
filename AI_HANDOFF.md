@@ -12,7 +12,7 @@ Last updated: 17 Dec 2026. Owner: DJ / UserLab Ltd. Project: MudaPay (`io.mudapa
 - Repo: `WinterPlot/Userlabltd`, branch `main`. Build only a **signed release APK** with `.github/workflows/android.yml` (artifact `MudaPay-release-apk`). No debug builds.
 - One signing key (alias `mudapay`) lives in 4 GitHub secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. They were set on 17 Dec 2026 from the key in `signing-private/`. Backup of the key + password + fingerprints is in `signing-private/` (private).
 - Fingerprints: SHA-1 `C3:29:C0:A5:AB:CA:E5:F5:04:CE:04:A5:46:00:EA:49:75:27:89:35`; SHA-256 `34:E6:13:BA:E6:A4:9B:29:D0:99:2D:42:47:37:D2:BE:7E:88:E2:CE:AC:28:4C:6C:1D:DB:A1:05:D5:04:F7:EF`.
-- Current version: `versionName` 3.19.0, `versionCode` **42** (raised from 38 because the server README says 39 was already published; Android and the server refuse a lower code). Always raise `versionCode` before each release.
+- Current version: `versionName` 3.20.0, `versionCode` **43** (raised from 38 because the server README says 39 was already published; Android and the server refuse a lower code). Always raise `versionCode` before each release.
 - Publish: raise versionCode, `git add -A && git commit -m "..." && git push origin HEAD`, wait for the run, download `MudaPay-release-apk`, upload it in the server admin page **App updates** (`admin_updates.php`). Members then get the in-app update prompt (`AppUpdate.kt`, `UpdateScreens.kt`, server `api/v1/lib_update.php`).
 - Termux commands are in README.md; `mudapay_release.sh` automates key check + push + build + download.
 
@@ -59,3 +59,6 @@ Read section 1, then section 3 "To do". Ask the owner for the output of the last
 - `Selfie.kt`: `SelfieOffer` is now a full custom screen "Protect your account" with two buttons: Approve (opens the selfie camera flow) and Skip (closes it, never shown again). Shown once after the first login following sign-up.
 - Server side (separate zip): automatic crypto withdrawals through NOWPayments payouts, P2P (BirrFX / Binance) rate for withdrawals. No app change needed for it.
 - No credential, secret name, `Config.kt` value, `google-services.json` or `signing-private/` was touched.
+
+## Change of 22 Dec 2026 (versionCode 43, NOT compiled)
+- Leaderboard removed completely (owner's decision): `LeaderboardScreen` deleted from `SocialScreens.kt`, route `Leaderboard` removed from `MainActivity.kt`, menu entries removed from `HomeScreens.kt` (More list, groups, Rewards menu), `/leaderboard` removed from the offline cache list, marketing text in `CaptionEngine.kt` / `Push.kt` cleaned. The `leaderboard_prize` transaction type is kept in `MoneyScreens.kt` only so old history rows still display. Unused translation strings stay in `Language.kt`/`Tr*.kt`. No credential or signing file touched.

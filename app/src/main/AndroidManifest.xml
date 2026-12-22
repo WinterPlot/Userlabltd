@@ -79,6 +79,7 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https" android:host="${siteHost}" android:pathPrefix="/pay/"/>
+                <data android:scheme="https" android:host="muda-pay.online" android:pathPrefix="/pay/"/>
             </intent-filter>
             <!-- Long-press the app icon: Send / Scan / Receive. -->
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>

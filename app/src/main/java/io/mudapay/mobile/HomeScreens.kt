@@ -37,9 +37,7 @@ val MORE_ENTRIES = listOf(
     MoreEntry("Tasks", "Daily tasks", "Learn and complete activities", MudaIcons.TaskAlt),
     MoreEntry("Videos", "Videos", "Updates and tutorials", MudaIcons.PlayCircle),
     MoreEntry("Referrals", "My referrals", "Who joined, QR code and earnings", MudaIcons.Groups),
-    MoreEntry("Share", "Share & Earn", "Post a campaign and get paid", MudaIcons.Share),
     MoreEntry("ShareApp", "Share the app", "Send MudaPay to friends", MudaIcons.Android),
-    MoreEntry("Leaderboard", "Leaderboard", "Top referrers", MudaIcons.EmojiEvents),
     MoreEntry("History", "Transaction history", "Rewards and withdrawals", MudaIcons.ReceiptLong),
     MoreEntry("Market", "Markets", "Live crypto charts and exchange rates", MudaIcons.CandlestickChart),
     MoreEntry("Wallet", "Crypto Wallet", "Your own keys: USDT (BEP20) and BNB", MudaIcons.AccountBalanceWallet),
@@ -56,7 +54,6 @@ val MORE_ENTRIES = listOf(
     MoreEntry("Deposit", "Deposit", "Add money with mobile money or crypto", MudaIcons.AddCard),
     MoreEntry("Withdraw", "Withdraw", "Request a payout", MudaIcons.SouthWest),
     MoreEntry("AgentDesk", "Agent desk", "Pay cash-outs and earn commission", MudaIcons.Storefront),
-    MoreEntry("Rewards", "Reward rates", "What each activity pays", MudaIcons.Percent),
     MoreEntry("Coach", "Muda AI", "Your assistant and free lessons", MudaIcons.AutoAwesome),
     MoreEntry("Notifications", "Notifications", "Account and reward updates", MudaIcons.Notifications),
     MoreEntry("Support", "Support center", "Help and tickets", MudaIcons.SupportAgent),
@@ -67,7 +64,7 @@ val MORE_ENTRIES = listOf(
 
 private val MORE_GROUPS = listOf(
     "Money" to listOf("Market", "RateAlerts", "Wallet", "Send", "Scan", "Receive", "Merchant", "PayLinks", "Staff", "Shops", "PayLink", "Requests", "Deposit", "Withdraw", "AgentDesk"),
-    "Earn & learn" to listOf("Home", "Tasks", "Videos", "Referrals", "Share", "ShareApp", "Leaderboard", "Rewards", "History"),
+    "Earn & learn" to listOf("Home", "Tasks", "Videos", "Referrals", "ShareApp", "History"),
     "Account & help" to listOf("Coach", "Notifications", "Support", "Profile", "Settings", "About")
 )
 
@@ -182,10 +179,7 @@ fun RewardsScreen(nav: (String) -> Unit) {
                     MenuCard {
                         MenuRow(L("Daily tasks"), L("Learn and complete activities"), MudaIcons.TaskAlt, { nav("Tasks") }, trailing = "${tasks.int("done_today")}/${tasks.int("per_day")}")
                         MenuRow(L("Videos"), L("Updates and tutorials"), MudaIcons.PlayCircle, { nav("Videos") })
-                        MenuRow(L("Share & Earn"), L("Post a campaign and get paid"), MudaIcons.Share, { nav("Share") })
-                        MenuRow(L("My referrals"), L("Who joined and your QR code"), MudaIcons.Groups, { nav("Referrals") }, trailing = "${user.int("referrals_active")}")
-                        MenuRow(L("Leaderboard"), L("Top referrers"), MudaIcons.EmojiEvents, { nav("Leaderboard") })
-                        MenuRow(L("Reward rates"), L("What each activity pays"), MudaIcons.Percent, { nav("Rewards") }, last = true)
+                        MenuRow(L("My referrals"), L("Who joined and your QR code"), MudaIcons.Groups, { nav("Referrals") }, trailing = "${user.int("referrals_active")}", last = true)
                     }
                     ReferralCard(user, rewards.dbl("referral_percent"), nav)
                     AiCard(nav)
@@ -538,7 +532,6 @@ fun ProfileScreen(nav: (String) -> Unit) {
         ListRow(L("My referrals"), MudaIcons.Groups, { nav("Referrals") }, subtitle = L("Who joined with your link"))
         ListRow(L("Transaction history"), MudaIcons.ReceiptLong, { nav("History") }, subtitle = L("Rewards and withdrawals"))
         ListRow(L("Notifications"), MudaIcons.Notifications, { nav("Notifications") }, subtitle = L("Account updates"))
-        ListRow(L("Reward rates"), MudaIcons.Percent, { nav("Rewards") }, subtitle = L("What each activity pays"))
         ListDivider()
         ListRow(L("Support center"), MudaIcons.SupportAgent, { nav("Support") })
         ListRow(L("Settings & security"), MudaIcons.Settings, { nav("Settings") })
@@ -551,30 +544,7 @@ fun ProfileScreen(nav: (String) -> Unit) {
     }
 }
 
-/* ------------------------------------------------------------------ reward rates + about */
-@Composable
-fun RewardRatesScreen(nav: (String) -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        PageIntro("Reward rates", "What each activity pays in your country.", MudaIcons.Percent)
-        Remote(call = { Api.call("GET", "/dashboard") }) { d, _ ->
-            val symbol = d.optJSONObject("user")?.str("symbol") ?: ""
-            val rw = d.optJSONObject("rewards") ?: JSONObject()
-            val sched = (d.optJSONObject("daily_bonus") ?: JSONObject()).doubles("schedule")
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                ContentRow("Daily task", "Per completed task, up to ${(d.optJSONObject("tasks") ?: JSONObject()).int("per_day")} a day", MudaIcons.TaskAlt, { nav("Tasks") }, trailing = money(symbol, rw.dbl("survey")))
-                ContentRow("Share campaign", "After review and approval", MudaIcons.Share, { nav("Share") }, GreenDark, money(symbol, rw.dbl("share")))
-                if (rw.dbl("referral_percent") > 0) ContentRow("Referral commission", "Of each friend's first deposit", MudaIcons.Groups, { nav("Referrals") }, GreenDark, percentText(rw.dbl("referral_percent")))
-                Column(Modifier.fillMaxWidth().card(RoundedCornerShape(18.dp)).tappable { nav("RewardsHub") }.padding(14.dp)) {
-                    Text(L("Daily login bonus"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    sched.forEachIndexed { i, a -> Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(L("Day ${i + 1}"), color = Muted, fontSize = 13.sp); Text(money(symbol, a), color = GreenDark, fontWeight = FontWeight.Bold, fontSize = 13.sp) } }
-                }
-                InfoBanner("Rates are set by MudaPay for each country and can change. These values come live from the server.")
-            }
-        }
-    }
-}
-
+/* ------------------------------------------------------------------ about */
 @Composable
 fun AboutScreen(nav: (String) -> Unit) {
     val ctx = LocalContext.current

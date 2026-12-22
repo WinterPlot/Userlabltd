@@ -340,11 +340,8 @@ private fun MainShell() {
                 composable("Withdraw") { WithdrawScreen(::nav) }
                 composable("Profile") { ProfileScreen(::nav) }
                 composable("More") { MoreScreen(::nav) }
-                composable("Share") { NeedsInternet { ShareScreen() } }
                 composable("Referrals") { ReferralsScreen() }
-                composable("Leaderboard") { LeaderboardScreen() }
                 composable("History") { HistoryScreen() }
-                composable("Rewards") { RewardRatesScreen(::nav) }
                 composable("Coach") { NeedsInternet { CoachScreen(::nav) } }
                 composable("Notifications") { NotificationsScreen(::nav) }
                 composable(InboxMsg.ROUTE) { NotificationDetailScreen(::nav) }

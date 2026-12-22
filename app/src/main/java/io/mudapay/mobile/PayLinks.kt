@@ -52,7 +52,7 @@ object PayLinkNav {
         val d = i?.data ?: return null
         val scheme = d.scheme?.lowercase().orEmpty()
         if (scheme == "mudapay" && d.host == "paylink") return parse(d.toString())
-        if (scheme == "https" && d.host.equals(siteHost(), ignoreCase = true) && d.path?.startsWith("/pay/") == true) return parse(d.toString())
+        if (scheme == "https" && (d.host.equals(siteHost(), ignoreCase = true) || d.host == "openinvest.alwaysdata.net" || d.host == "muda-pay.online") && d.path?.startsWith("/pay/") == true) return parse(d.toString())
         return null
     }
 

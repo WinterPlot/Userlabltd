@@ -117,7 +117,6 @@ private fun lookOf(type: String): Look = when {
     type == "payment_deposit" -> Look(MudaIcons.AddCircle, GreenDark, "Deposit", true)
     type.startsWith("payment_deposit_") -> Look(MudaIcons.Receipt, Blue, "Deposit", false)
     type.startsWith("payment") -> Look(MudaIcons.Receipt, Blue, "Payment", false)
-    type == "share_rejected" -> Look(MudaIcons.Cancel, Danger, "Share", false)
     type in setOf("task_reward", "daily_bonus", "daily_bonus_claimed", "share_reward", "video_reward", "like_reward", "credit", "sync_done") ->
         Look(MudaIcons.AddCircle, GreenDark, "Reward", true)
     type == "referral" -> Look(MudaIcons.Groups, GreenDark, "Referral", true)
@@ -137,7 +136,6 @@ private fun targetLabel(route: String): String = when (route) {
     "Deposit" -> "Open deposits"
     "Tasks" -> "Go to Tasks"
     "Videos" -> "Watch videos"
-    "Share" -> "Open Share & earn"
     "Referrals" -> "View referrals"
     "Support" -> "Open Support"
     "Settings" -> "Open Settings"
@@ -165,7 +163,7 @@ fun NotificationDetailScreen(nav: (String) -> Unit) {
     val notes = m.notes()
     val receipt = remember(m) { ReceiptBuilder.fromMessage(m) }
     var showReceipt by remember(m) { mutableStateOf(false) }
-    val target = m.route?.takeIf { it != "Notifications" && it != InboxMsg.ROUTE }
+    val target = m.route?.takeIf { it != "Notifications" && it != InboxMsg.ROUTE && it != "Share" }
 
     // a small, calm entrance: the icon pops in, the rest fades up; good news also gives a light tap
     var shown by remember(m) { mutableStateOf(false) }

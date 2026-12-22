@@ -332,6 +332,7 @@ object Api {
 
             val client = Http.client.newBuilder().readTimeout(timeoutMs.toLong(), TimeUnit.MILLISECONDS).build()
             client.newCall(rb.build()).execute().use { resp ->
+                Config.follow(resp.header("X-MudaPay-Site"))
                 val res = parse(resp.code, resp.body?.string() ?: "")
                 Offline.reportReachable(true)
                 res

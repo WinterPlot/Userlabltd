@@ -38,7 +38,7 @@ object PushPrefs {
         "withdrawal" to ("Withdrawals" to "\"You withdrew …\" confirmation, then approved, paid or rejected"),
         "bonus" to ("Weekly bonus" to "A reminder to open MudaPay each day, and a receipt when the weekly bonus is added"),
         "streak" to ("Weekly bonus at risk" to "A reminder before a missed day cancels this week's bonus"),
-        "activity" to ("Rewards & activity" to "Tasks, share results, referral rewards, leaderboard prizes and funds added by MudaPay as they happen"),
+        "activity" to ("Rewards & activity" to "Tasks, share results, referral rewards and funds added by MudaPay as they happen"),
         "rates" to ("Rate alerts" to "When an exchange rate reaches a target you set"),
         "account" to ("Account & security" to "Password changes, sign-in methods, support tickets and messages from MudaPay")
     )
@@ -178,7 +178,7 @@ object Push {
         type in ACCOUNT_TYPES -> "account"
         else -> null
     }
-    private val ACTIVITY_TYPES = setOf("task_reward", "video_reward", "like_reward", "share_reward", "share_pending", "share_rejected", "credit", "referral", "sync_done", "support_reply")
+    private val ACTIVITY_TYPES = setOf("task_reward", "video_reward", "like_reward", "share_reward", "credit", "referral", "sync_done", "support_reply")
     private val ACCOUNT_TYPES = setOf("account", "info", "password_changed", "google_linked", "google_unlinked", "ticket_sent", "email_code_sent", "email_verified")
 
     fun defaultRoute(type: String) = when {
@@ -190,7 +190,6 @@ object Push {
         type == "email_code_sent" || type == "email_verified" -> "Settings"
         type == "task_reward" -> "Tasks"
         type == "video_reward" || type == "like_reward" -> "Videos"
-        type == "share_reward" || type == "share_pending" || type == "share_rejected" -> "Share"
         type == "credit" || type == "account" || type == "info" -> "Notifications"
         type == "referral" -> "Referrals"
         type == "rate_alert" -> "RateAlerts"

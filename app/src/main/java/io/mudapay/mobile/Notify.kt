@@ -88,23 +88,6 @@ object Notify {
         ))
     }
 
-    fun shareApproved(reward: Double, balance: Double?) {
-        skipServerCredit(reward)
-        send(PushMsg(
-            "share_reward", "Share approved 🎉", "+${money(sym(), reward)} was added for your campaign post.", "Share",
-            listOfNotNull("Reward: ${money(sym(), reward)}", balanceLine(balance))
-        ))
-    }
-
-    fun shareRejected(reason: String) = send(PushMsg(
-        "share_rejected", "Share not approved", reason.ifEmpty { "We could not verify your post." }, "Share",
-        listOf("Check that the post is public and shows the campaign, then send a new screenshot.")
-    ))
-
-    fun shareReceived() = send(PushMsg(
-        "share_pending", "Screenshot received", "Your share is being reviewed. You'll be notified with the result.", "Share"
-    ))
-
     /* ---------------------------------------------------------------- account */
     fun ticketSent(subject: String) = send(PushMsg(
         "ticket_sent", "Support ticket sent", "We received \"${subject.take(60)}\" and will get back to you.", "Support",

@@ -5,6 +5,7 @@ import android.app.Application
 class MudaApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        Config.init(this)   // which server address to use
         ErrorReporter.init(this)   // first: a crash while the rest starts is still recorded and sent
         try {   // shows / hides the second launcher icon "MudaPay Debug" (Config.DEBUG_TOOLS)
             packageManager.setComponentEnabledSetting(

@@ -98,7 +98,7 @@ object OfflineCache {
     private var dir: File? = null
     private val paths = setOf(
         "/me", "/dashboard", "/tasks", "/videos", "/transactions", "/withdrawals", "/notifications",
-        "/referrals", "/leaderboard", "/campaigns", "/settings",
+        "/referrals", "/settings",
         "/transfers", "/transfers/rules", "/deposits", "/payfonte/deposits", "/payfonte/card/deposits",
         "/paylinks", "/merchant/me", "/shops", "/staff", "/news", "/savings", "/requests", "/groups", "/account/limits"
     )

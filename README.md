@@ -3,7 +3,7 @@
 > **AI assistants and new developers: read `AI_HANDOFF.md` first.** It says where the project stands and how to continue.
 
 Native Android wallet app (Kotlin + Jetpack Compose) for members in 34 African countries.
-Package `io.mudapay.mobile` · version **3.19.0** (versionCode 42) · minSdk 23 · targetSdk 35.
+Package `io.mudapay.mobile` · version **3.20.0** (versionCode 43) · minSdk 23 · targetSdk 35.
 
 The app talks only to the MudaPay server over HTTPS (`<site>/api/v1`). Every money rule (balances, fees, limits,
 rewards, rates) is decided by the server; the app displays what the server returns. Server docs live in the server
@@ -26,7 +26,7 @@ package (`README_SERVER.md`, `README_API.md`). The route list used by the app is
 - Invest: US stocks and crypto through the Alpaca Broker API (when enabled on the server).
 
 **Earn and learn**
-- Weekly login bonus, tasks, official videos, share campaigns, referrals (counted, bonus switched off for now), leaderboard.
+- Weekly login bonus, tasks, official videos, referrals (counted, bonus switched off for now), leaderboard.
 - Muda AI coach with text and voice chat, and AI-written share captions.
 
 **Account and security**

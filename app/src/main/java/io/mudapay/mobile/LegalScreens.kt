@@ -18,85 +18,37 @@ import androidx.compose.ui.unit.sp
 
 private class LegalSection(val number: String? = null, val title: String, val badge: String? = null, val body: String? = null, val bullets: List<String> = emptyList(), val id: String? = null, val link: Pair<String, String>? = null)
 
-private val TERMS_UPDATED = "Last modified: September 2026"
-private val PRIVACY_UPDATED = "Last updated: September 2026"
+private val TERMS_UPDATED = "Last updated: December 2026"
+private val PRIVACY_UPDATED = "Last updated: December 2026"
 
 private val TERMS = listOf(
-    LegalSection("01", "Acceptance of Terms", body = "By accessing MudaPay (the \"Platform\"), you agree to be bound by these Terms of Service. MudaPay is a company of Userlab Ltd, which operates this platform. If you do not agree to these terms, you must cease all use of the platform and delete your account immediately."),
-    LegalSection("02", "Creator Eligibility", bullets = listOf(
-        "You must be at least 18 years of age.",
-        "You must reside in one of our supported regions (Burundi, Kenya, TZ, UG, RW, NG, etc.).",
-        "Users are permitted only one account per person. Multiple accounts will lead to a definitive ban.")),
-    LegalSection("03", "Content Guidelines", body = "To keep MudaPay clean and profitable, you agree NOT to upload:", bullets = listOf(
-        "Sexually explicit or pornographic content.",
-        "Content that promotes violence or ethnic hatred.",
-        "Copyrighted material that you do not own the rights to.",
-        "Spam or deceptive clickbait designed to farm views.")),
-    LegalSection("04", "Payment & Payouts", body = "Earnings are calculated based on valid views and engagement. Instant Payouts are subject to network availability and regional verification. MudaPay reserves the right to withhold payments if fraudulent activity (bot views, fake likes) is detected."),
-    LegalSection("05", "Account Termination", body = "Violation of any terms listed above will result in the immediate termination of your account and forfeiture of any remaining balance. MudaPay is a privacy-protected platform, but we do not protect illegal activities."),
-    LegalSection("06", "Location Sharing (Optional)", id = "location",
-        body = "Le partage de position sur la carte MudaPay est facultatif et désactivé par défaut. En appuyant sur « Activer le suivi de la localisation » et en autorisant l’accès à la localisation, vous consentez à partager votre position exacte, votre prénom, votre photo de profil et le drapeau de votre pays avec les autres membres qui ont aussi activé le partage, comme décrit dans notre politique de confidentialité.",
-        bullets = listOf(
-            "Vous pouvez désactiver le partage à tout moment. Votre position enregistrée est alors supprimée.",
-            "Vous décidez du moment où il est sûr de partager votre position. Ne l’activez pas si le fait d’être localisé peut vous mettre en danger.",
-            "Vous ne devez pas utiliser la position d’un autre membre pour traquer, harceler, menacer, suivre ou localiser quelqu’un contre sa volonté, ni pour commettre une fraude ou tout autre délit. Vous ne devez pas copier, capturer, extraire ou partager les positions des autres membres en dehors de MudaPay.",
-            "Toute violation entraîne la résiliation immédiate de votre compte, et nous pouvons signaler tout usage illégal aux autorités.",
-            "Les positions proviennent de votre appareil et peuvent être inexactes ou périmées. Le partage de position n’est pas un service d’urgence ni de sécurité.",
-            "Nous pouvons modifier, limiter ou suspendre le partage de position à tout moment."),
-        link = "Read how we handle location data" to "Privacy"),
-    LegalSection("07", "Crypto Wallet (self-custody)", body = "The Crypto Wallet in MudaPay is a non-custodial wallet. Your recovery phrase and private keys are created and stored only on your phone. MudaPay does not have them, cannot see them, and cannot recover, freeze, reverse or move your funds.", bullets = listOf(
-        "You alone are responsible for your 12-word recovery phrase. If you lose it and lose or reset your phone, your funds are lost permanently.",
-        "Blockchain transactions cannot be undone. Check the address, the coin and the network before you confirm. Funds sent to a wrong address or network are lost.",
-        "Network fees are paid to the blockchain (in BNB on BNB Chain), not to MudaPay, and can change at any time.",
-        "If you connect an external wallet (WalletConnect), MudaPay only sees its public address while it is connected, never its keys or recovery phrase. Every payment is approved inside that wallet.",
-        "The Crypto Wallet is separate from your MudaPay balance. MudaPay does not trade, lend or hold the assets in your wallet.",
-        "Crypto assets can lose value. Crypto rules differ from country to country: you are responsible for using the wallet in line with the laws that apply to you.",
-        "We may pause the wallet screens or the blockchain connection at any time. This never gives us access to your funds: your phrase still restores them in any compatible wallet app.")),
-    LegalSection(null, "Limitation of Liability", body = "MudaPay and Userlab Ltd are not responsible for any direct or indirect losses incurred while using the platform. Use of the service is at your own risk.")
+    LegalSection("01", "Accepting these terms", body = "These terms are an agreement between you and Userlab Ltd, which operates MudaPay. By using MudaPay you accept them and the Privacy Policy. If you do not, stop using MudaPay and delete your account."),
+    LegalSection("02", "Who can use MudaPay", body = "You must be 18 or over, live in a supported country, give true information and keep only one account."),
+    LegalSection("03", "Your account", body = "Keep your password, PIN, codes and recovery phrase secret. MudaPay staff never ask for them. Tell us at once if your phone is lost or someone else uses your account."),
+    LegalSection("04", "What MudaPay offers", body = "Payments, deposits, withdrawals, agents, merchant tools, market information, a crypto wallet and Muda AI. Features depend on your country and can change. MudaPay is not a bank, broker, investment fund or crypto exchange, and balances earn no interest."),
+    LegalSection("05", "Payments and fees", body = "The app shows fees and rates before you confirm. Completed transfers are final. Check the recipient and amount. Payment partners have their own delays and fees, and a payment can be held for review."),
+    LegalSection("06", "Agents and bureaus", body = "The commission is shown before you confirm and paid from your balance. MudaPay keeps part of it. Only exchange cash after the request shows in the app."),
+    LegalSection("07", "Crypto wallet", body = "The wallet is self-custody. Your 12 words and keys stay on your phone. If you lose them, nobody can recover your funds. Blockchain transactions cannot be undone and crypto can lose value."),
+    LegalSection("08", "Muda AI", body = "Muda AI is for education and help. It can make mistakes and is not financial, legal or tax advice."),
+    LegalSection("09", "Rewards and referrals", body = "Rewards can change or stop. Rewards obtained through bots, fake accounts, self-referrals or other abuse can be cancelled."),
+    LegalSection("10", "What is not allowed", body = "Fraud, money laundering or any illegal use; using another person's account or documents; impersonation; harassment or spam; duplicate accounts; attacking or bypassing the security of the service."),
+    LegalSection("11", "Suspension and closing", body = "We may limit or close an account or hold a payment to protect members, when these terms or the law are broken, or when an authority requires it. You can delete your account in Settings. Withdraw your balance first: it is lost on deletion."),
+    LegalSection("12", "Liability", body = "MudaPay is provided as is and may be interrupted. As far as the law allows, Userlab Ltd is not liable for indirect losses or losses caused by shared credentials, wrong details, third parties or blockchain events. Your legal rights that cannot be limited remain."),
+    LegalSection("13", "Changes, support and complaints", body = "We may update these terms and will change the date. For help or complaints use the Support center, e-mail support@${Config.SITE.removePrefix("https://")} or visit ${Config.SITE}/terms.")
 )
 
 private val PRIVACY = listOf(
-    LegalSection(null, "Data Minimalism", badge = "SECURE",
-        body = "Unlike TikTok or Facebook, we do not track your off-platform activity. MudaPay only collects the essential data required to process your earnings and secure your account.",
-        bullets = listOf(
-            "Basic Profile Info (Name, Phone)",
-            "Regional Location (For Currency Accuracy)",
-            "Position exacte (uniquement si vous activez le partage de position)",
-            "Wallet Transaction History")),
-    LegalSection(null, "Crypto Wallet", badge = "SELF-CUSTODY",
-        body = "Your recovery phrase and private keys never leave your phone and are never sent to MudaPay. To show balances and send your transactions, our server receives:",
-        bullets = listOf(
-            "Your public wallet address (BNB Chain), which is visible on the blockchain anyway.",
-            "Transactions that you signed on your phone, so that we can relay them to the blockchain, and a record of them (asset, amount, addresses, transaction ID, status).",
-            "Requests to a blockchain data provider are made by our server, so your phone's network address is not shared with that provider.")),
-    LegalSection(null, "Live Location Sharing (Optional)", badge = "OPT-IN", id = "location",
-        body = "Le partage de position est désactivé par défaut. Il ne démarre que lorsque vous appuyez sur « Activer le suivi de la localisation » sur la carte MudaPay et autorisez l’accès à la localisation dans votre navigateur ou appareil.",
-        bullets = listOf(
-            "Ce que nous collectons : la latitude, la longitude et la précision de votre appareil, ainsi que l’heure de chaque mise à jour, tant que le partage est activé.",
-            "Qui peut la voir : uniquement les membres qui ont eux aussi activé le partage. Ils voient votre position exacte, votre prénom, votre photo de profil et le drapeau de votre pays. Les membres qui ne l’ont pas activé ne peuvent pas vous voir, et vous ne pouvez pas les voir.",
-            "Durée de conservation : nous ne stockons que votre dernière position, jamais un historique de déplacements. Elle est masquée après 15 minutes sans mise à jour et supprimée automatiquement après 24 heures sans mise à jour.",
-            "Désactivation : votre position enregistrée est supprimée immédiatement et vous ne voyez plus les autres membres.",
-            "Preuve du consentement : nous enregistrons le moment où vous activez ou désactivez le partage et la version de cette politique appliquée. Vous pouvez retirer votre consentement à tout moment en désactivant le partage.",
-            "Aucune vente, aucune publicité : nous ne vendons jamais votre position, ne l’utilisons pas pour de la publicité et ne la partageons pas avec des tiers. La carte charge des tuiles et du code depuis des serveurs tiers (OpenStreetMap, CARTO, cdnjs) ; ces services peuvent donc voir votre adresse IP et la zone de carte que vous consultez.",
-            "Votre sécurité : toute personne qui voit votre position peut savoir où vous êtes. Ne la partagez que si cela vous convient, et désactivez-la si le fait d’être localisé peut vous mettre en danger.",
-            "Suppression du compte : supprimer votre compte supprime aussi vos données de localisation et votre journal de consentement."),
-        link = null),
-    LegalSection(null, "The Silent-Wallet System",
-        body = "Your financial data is encrypted using our Silent-Wallet protocol. We never share your withdrawal history or earning patterns with third-party advertisers. Your money is your business."),
-    LegalSection(null, "Crash and error reports", id = "error-reports",
-        body = "When the app or the website hits a bug, MudaPay records a technical report so the team can fix it quickly and sends it to the MudaPay developer by e-mail.",
-        bullets = listOf(
-            "What is in a report: the error message and technical trace, the app version, Android version, phone model, the last screen request (path only) and your member number if you are signed in.",
-            "What is never in a report: passwords, PINs, session tokens, e-mail addresses, phone numbers, messages or the content of your requests. These are masked before anything is saved.",
-            "Purpose: fixing bugs only. Reports are not used for advertising and are not shared with third parties.")),
-    LegalSection(null, "No Third-Party Tracking",
-        body = "We do not use tracking pixels or sell your behavioral data to data brokers. We generate revenue through platform transactions, not by selling your privacy."),
-    LegalSection(null, "Muda AI conversations",
-        body = "Your chats with Muda AI are saved in your account so you can reopen any old chat and continue it. To write answers, the text of your messages is sent to an AI provider. Never type passwords, PINs, OTP codes, card numbers or ID numbers in the chat. MudaPay staff may review conversations to improve answers and prevent abuse. You can rename, pin and delete any chat, or delete all chats, from the history panel in Muda AI. Deleting your account also deletes your chats."),
-    LegalSection(null, "Right to be Forgotten",
-        body = "When you choose to Delete Your Account in settings, we don't just \"deactivate\" it. Our system performs a definitive wipe, removing your videos, credentials, and wallet history from our active servers instantly."),
-    LegalSection(null, "Encryption Standard",
-        body = "MudaPay uses Industry-Standard SSL encryption to ensure that the bridge between your mobile device and our servers is impenetrable.")
+    LegalSection("01", "Who we are", body = "Userlab Ltd operates MudaPay and decides how your data is used. Contact: support@${Config.SITE.removePrefix("https://")}."),
+    LegalSection("02", "What we collect", body = "Name, phone number, country, e-mail if added, profile photo, Google account details if you use Google sign-in (including date of birth only if you allow it), a hashed password and PIN, balance and transaction records, support messages and reports."),
+    LegalSection("03", "ID verification", body = "Only if you choose to verify: photos of your ID, a selfie and the details you confirm. An admin reviews them."),
+    LegalSection("04", "Permissions", body = "Camera for QR codes and ID; location to find nearby agents (agents on the map also have a saved position); microphone for Muda AI voice; biometrics for app lock; notifications for alerts; package installation for app updates."),
+    LegalSection("05", "Crypto wallet", body = "Keys and recovery phrase never leave your phone. Our server receives your public address, signed transactions and their records. WalletConnect (Reown) receives technical data if you connect an external wallet."),
+    LegalSection("06", "Muda AI", body = "Chats are saved in your account. Messages and a short account summary are sent to Anthropic, or to OpenRouter and its model provider. Staff may review chats. You can delete them."),
+    LegalSection("07", "Sharing", body = "We do not sell personal data. We share what is needed with payment partners (Payfonte, Lumicash, Airtel Money, PayPal, NOWPayments), other members and agents in a transaction, Google Firebase, AI and e-mail providers, and authorities when required."),
+    LegalSection("08", "Error reports", body = "Bug reports include the error, app and phone version and your member number. Passwords, PINs and contact details are masked. They are e-mailed to the developer."),
+    LegalSection("09", "Retention and deletion", body = "Data is kept while your account is open. Deleting your account erases your profile, ID photos, history and AI chats. Some payment records (amounts and dates) are kept without your identity, and data needed for law or fraud cases is kept as long as required. Blockchain records cannot be erased."),
+    LegalSection("10", "Your rights", body = "You can correct or delete your data, switch off permissions and notifications, or ask us for access. Delete your account in Settings or at ${Config.SITE}/delete-account."),
+    LegalSection("11", "Security, age and changes", body = "Connections use HTTPS and sensitive data is protected, but no system is perfect. MudaPay is for people aged 18 or over. We update the date when this policy changes. Full policy: ${Config.SITE}/privacy.")
 )
 
 @Composable

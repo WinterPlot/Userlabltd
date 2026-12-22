@@ -37,10 +37,10 @@ object CaptionEngine {
         variants = mapOf(
             "friendly" to listOf(
                 "Hey! 👋 I'm using MudaPay and thought of you.\n\nIt's a learning & rewards app where you can:\n📚 complete daily tasks and short lessons\n🎬 follow official updates and tutorials\n🎁 collect a daily bonus\n👥 invite friends and earn referral rewards\n💸 withdraw to mobile money\n\n{note}",
-                "Looking for a smart way to use your free time? 💚\n\nMudaPay mixes learning, community and rewards in one app: daily tasks, tutorials, a daily bonus, referrals and a leaderboard, with withdrawals to mobile money.\n\n{note}"
+                "Looking for a smart way to use your free time? 💚\n\nMudaPay mixes learning, community and rewards in one app: daily tasks, tutorials, a daily bonus and referrals, with withdrawals to mobile money.\n\n{note}"
             ),
             "excited" to listOf(
-                "🚀 Your phone can do more than scroll!\n\nMudaPay = learn 📚 + watch 🎬 + share 👥 + earn rewards 💰\nDaily bonus 🎁, leaderboard 🏆, mobile money withdrawals 💸\n\n{note}",
+                "🚀 Your phone can do more than scroll!\n\nMudaPay = learn 📚 + watch 🎬 + share 👥 + earn rewards 💰\nDaily bonus 🎁, referral rewards 👥, mobile money withdrawals 💸\n\n{note}",
                 "🔥 New on my phone and I love it: MudaPay!\n\n✅ Daily tasks & lessons\n✅ Videos that reward you\n✅ Daily streak bonus\n✅ Referral rewards when friends join\n✅ Withdraw to mobile money\n\n{note}"
             ),
             "pro" to listOf(
@@ -146,7 +146,7 @@ object CaptionEngine {
         val sb = StringBuilder()
         sb.append("Write ONE ready-to-post share caption in ").append(language).append(" that a MudaPay member sends to friends together with the app. ")
         sb.append("Tone: ").append(tone).append(". ")
-        sb.append("Describe MudaPay accurately: a mobile app for learning, daily tasks, tutorials, a daily bonus, referrals, a leaderboard and withdrawals to mobile money. ")
+        sb.append("Describe MudaPay accurately: a mobile app for learning, daily tasks, tutorials, a daily bonus, referrals and withdrawals to mobile money. ")
         sb.append("Never promise or guarantee income; say rewards depend on activity. ")
         if (s.country.isNotBlank()) sb.append("The member lives in ").append(s.country.trim()).append(". ")
         if (s.note.isNotBlank()) sb.append("Work in the member's own words naturally: \"").append(s.note.trim().take(240)).append("\". ")
