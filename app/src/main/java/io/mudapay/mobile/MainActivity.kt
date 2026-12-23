@@ -212,7 +212,7 @@ private fun SignedIn() {
                 if (e != null) ErrorBox(e, { error = null; tick++ }, errOffline) else LoadingBox()
             }
         }
-        else -> MainShell()
+        else -> ProfileSetupGate { MainShell() }
     }
 }
 
@@ -341,6 +341,7 @@ private fun MainShell() {
                 composable("Profile") { ProfileScreen(::nav) }
                 composable("More") { MoreScreen(::nav) }
                 composable("Referrals") { ReferralsScreen() }
+                composable("Friends") { NeedsInternet { FriendsScreen() } }
                 composable("History") { HistoryScreen() }
                 composable("Coach") { NeedsInternet { CoachScreen(::nav) } }
                 composable("Notifications") { NotificationsScreen(::nav) }

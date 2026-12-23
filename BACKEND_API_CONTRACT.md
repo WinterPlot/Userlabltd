@@ -128,3 +128,7 @@ Tickets are **conversations** with the MudaPay team and can be **linked to one t
 
 The team's answer creates an in-app notification and an FCM push of type `support_reply` (route `Support`, extra `ticket_id`). Statuses: `Pending` (waiting for the team) → `In Progress` → `Resolved`.
 App: History > transaction > "Report a problem", Withdrawal detail, wallet transaction status; Support center shows the team status + "Chat with Muda AI" (opens Muda AI with the ticket attached).
+
+## People directory (v3.24)
+- `GET /friends/directory?after=<username>` -> `{visible, items:[{id, username, photo, state: ""|"sent"|"request"|"friend"}], next}`. 30 per page. The caller becomes listed on first call.
+- `POST /friends/visibility` `{visible: bool}`

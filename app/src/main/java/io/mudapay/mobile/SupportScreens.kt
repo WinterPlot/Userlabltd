@@ -220,7 +220,8 @@ private fun TicketCard(t: JSONObject, onClick: () -> Unit) {
         if (t.str("dispute_reason").isNotEmpty()) Text(L("Dispute") + " · " + reasonLabel(t.str("dispute_reason")), color = Danger, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         if (t.str("ref_summary").isNotEmpty()) Text(t.str("ref_summary"), color = Muted, fontSize = 11.sp, maxLines = 2, lineHeight = 15.sp)
         val last = t.optJSONObject("last_message")
-        val preview = if (last != null) (if (last.str("sender") == "staff") L("MudaPay Support") + ": " else L("You") + ": ") + last.str("body") else t.str("message")
+        val lastBody = last?.str("body").orEmpty().let { if (it == "[voice note]") L("Voice note") else it }
+        val preview = if (last != null) (if (last.str("sender") == "staff") L("MudaPay Support") + ": " else L("You") + ": ") + lastBody else t.str("message")
         Text(preview, color = if (unread) Ink else Muted, fontSize = 12.sp, maxLines = 2, lineHeight = 17.sp, fontWeight = if (unread) FontWeight.SemiBold else FontWeight.Normal)
         Text(L(t.str("category")) + " • " + t.str("updated_at").take(16) + " • #" + t.int("id"), color = Slate, fontSize = 10.sp)
     }
@@ -316,18 +317,33 @@ private fun SupportThread(id: Int, nav: (String) -> Unit, onBack: () -> Unit) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(
                             value = input, onValueChange = { input = it.take(3000) }, modifier = Modifier.weight(1f),
-                            placeholder = { Text(L(if (status == "Resolved") "Write to reopen this ticket" else "Write a message")) },
+                            placeholder = { Text(L(if (status == "Resolved") "Write to reopen this ticket" else "Write a message or hold the mic")) },
                             shape = RoundedCornerShape(24.dp), maxLines = 4,
                             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Green, cursorColor = Green, unfocusedBorderColor = Color.Transparent, focusedContainerColor = Soft, unfocusedContainerColor = Soft, focusedTextColor = Ink, unfocusedTextColor = Ink)
                         )
                         Spacer(Modifier.width(8.dp))
-                        val canSend = input.isNotBlank() && !sending
-                        Box(
-                            Modifier.size(50.dp).clip(CircleShape).background(if (canSend) Green else Green.copy(alpha = .4f)).clickable(enabled = canSend) { send() },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (sending) CircularProgressIndicator(Modifier.size(22.dp), color = Color.White, strokeWidth = 2.dp)
-                            else Icon(MudaIcons.Send, L("Send"), tint = Color.White)
+                        if (input.isNotBlank()) {
+                            val canSend = !sending
+                            Box(
+                                Modifier.size(50.dp).clip(CircleShape).background(if (canSend) Green else Green.copy(alpha = .4f)).clickable(enabled = canSend) { send() },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (sending) CircularProgressIndicator(Modifier.size(22.dp), color = Color.White, strokeWidth = 2.dp)
+                                else Icon(MudaIcons.Send, L("Send"), tint = Color.White)
+                            }
+                        } else {
+                            VoiceNoteRecorderButton(
+                                enabled = !sending,
+                                busy = sending,
+                                onRecorded = { file, durationMs ->
+                                    sending = true
+                                    scope.launch {
+                                        val ok = uploadSupportVoiceNote(id, file, durationMs)
+                                        sending = false
+                                        if (ok) load() else Ui.notify("Support", L("Could not send the voice note. Try again."))
+                                    }
+                                }
+                            )
                         }
                     }
                 }
@@ -341,8 +357,20 @@ private fun SupportThread(id: Int, nav: (String) -> Unit, onBack: () -> Unit) {
 @Composable
 private fun SupportBubble(m: JSONObject) {
     val mine = m.str("sender") == "member"
+    val audioUrl = m.str("audio_url")
+    val senderLabel = L(if (mine) "You" else "MudaPay Support")
+    if (audioUrl.isNotEmpty()) {
+        VoiceNoteBubble(
+            audioUrl = audioUrl,
+            durationMs = m.int("audio_duration_ms"),
+            mine = mine,
+            createdAt = m.str("created_at"),
+            senderLabel = senderLabel,
+        )
+        return
+    }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = if (mine) Alignment.End else Alignment.Start, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(L(if (mine) "You" else "MudaPay Support"), color = Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Text(senderLabel, color = Muted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         Box(
             Modifier.widthIn(max = 300.dp)
                 .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = if (mine) 18.dp else 4.dp, bottomEnd = if (mine) 4.dp else 18.dp))

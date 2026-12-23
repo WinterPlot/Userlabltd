@@ -36,6 +36,7 @@ val MORE_ENTRIES = listOf(
     MoreEntry("Home", "Dashboard", "Your overview", MudaIcons.Home),
     MoreEntry("Tasks", "Daily tasks", "Learn and complete activities", MudaIcons.TaskAlt),
     MoreEntry("Videos", "Videos", "Updates and tutorials", MudaIcons.PlayCircle),
+    MoreEntry("Friends", "Find friends", "Requests and voice chat", MudaIcons.Groups),
     MoreEntry("Referrals", "My referrals", "Who joined, QR code and earnings", MudaIcons.Groups),
     MoreEntry("ShareApp", "Share the app", "Send MudaPay to friends", MudaIcons.Android),
     MoreEntry("History", "Transaction history", "Rewards and withdrawals", MudaIcons.ReceiptLong),

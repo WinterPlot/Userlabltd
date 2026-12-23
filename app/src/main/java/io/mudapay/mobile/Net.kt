@@ -318,6 +318,16 @@ object Api {
             val reqBody: RequestBody? = when {
                 file != null -> MultipartBody.Builder().setType(MultipartBody.FORM)
                     .addFormDataPart(file.field, file.filename, file.bytes.toRequestBody(file.mime.toMediaType()))
+                    .apply {
+                        // Optional form fields encoded in the filename after "||" e.g. duration_ms=1200
+                        val extra = file.filename.substringAfter("||", "")
+                        if (extra.isNotEmpty()) {
+                            for (pair in extra.split("&")) {
+                                val i = pair.indexOf('=')
+                                if (i > 0) addFormDataPart(pair.substring(0, i), pair.substring(i + 1))
+                            }
+                        }
+                    }
                     .build()
                 method == "GET" || method == "HEAD" -> null
                 else -> (body ?: JSONObject()).toString().toRequestBody("application/json; charset=utf-8".toMediaType())

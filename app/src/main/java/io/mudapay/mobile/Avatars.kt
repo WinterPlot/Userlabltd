@@ -246,6 +246,10 @@ fun ProfilePhotoDialog(onDismiss: () -> Unit) {
                     L("Members who send you money, or who you ask for money, see this photo next to your name."),
                     color = Muted, fontSize = 13.sp, lineHeight = 19.sp, textAlign = TextAlign.Center
                 )
+                Text(
+                    L("Members can also see it under Find friends › People, unless you turn that off there."),
+                    color = Muted, fontSize = 13.sp, lineHeight = 19.sp, textAlign = TextAlign.Center
+                )
                 PrimaryButton(L(if (Avatars.mine == null) "CHOOSE A PHOTO" else "CHANGE PHOTO"), { picker.launch("image/*") }, loading = busy, icon = MudaIcons.PhotoLibrary)
                 if (Avatars.mine != null && !busy) {
                     GhostButton(L("REMOVE PHOTO"), {
