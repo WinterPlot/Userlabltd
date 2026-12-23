@@ -89,7 +89,6 @@ fun ProfileSetupGate(content: @Composable () -> Unit) {
     }
 }
 
-private fun JSONObject.list(key: String): List<JSONObject> = optJSONArray(key)?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } } ?: emptyList()
 
 @Composable
 private fun PersonRow(p: JSONObject, action: String?, onClick: () -> Unit) {
