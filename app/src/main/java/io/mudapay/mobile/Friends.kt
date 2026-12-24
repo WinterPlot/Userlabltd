@@ -6,6 +6,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.style.TextOverflow
@@ -103,18 +105,20 @@ private fun PersonRow(p: JSONObject, action: String?, onClick: () -> Unit) {
 /** Two tabs: my friends, and everyone on MudaPay who is listed. */
 @Composable
 fun FriendsScreen() {
+    var open by remember { mutableStateOf<JSONObject?>(null) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
         TabRow(tab) {
             listOf("Friends", "People").forEachIndexed { i, t -> Tab(tab == i, { tab = i }, text = { Text(t) }) }
         }
-        if (tab == 0) MyFriends() else PeopleDirectory()
+        if (tab == 0) MyFriends(open) { open = null }
+        else PeopleDirectory { open = it; tab = 0 }
     }
 }
 
 /** Members who use MudaPay: photo, username, add. The switch at the top hides me from this list. */
 @Composable
-private fun PeopleDirectory() {
+private fun PeopleDirectory(openChat: (JSONObject) -> Unit) {
     var people by remember { mutableStateOf(listOf<JSONObject>()) }
     var visible by remember { mutableStateOf<Boolean?>(null) }
     var next by remember { mutableStateOf("") }
@@ -166,7 +170,8 @@ private fun PeopleDirectory() {
                 Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     MemberAvatar(n, size = 96.dp, url = p.optString("photo").takeIf { it.startsWith("http") })
                     Text("@$n", maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Button({
+                    if (state == "friend") Button({ openChat(p) }, Modifier.fillMaxWidth()) { Text("Chat") }
+                    else Button({
                         scope.launch {
                             val r = Api.call("POST", "/friends/request", JSONObject().put("user_id", id))
                             if (r.ok) { sent[id] = if (state == "request") "friend" else "sent"; note = "" } else note = "Could not send the request."
@@ -190,11 +195,12 @@ private fun PeopleDirectory() {
 
 /** Find friends, answer requests, and chat by voice. */
 @Composable
-private fun MyFriends() {
+private fun MyFriends(start: JSONObject?, onStarted: () -> Unit) {
     var data by remember { mutableStateOf(JSONObject()) }
     var found by remember { mutableStateOf(listOf<JSONObject>()) }
     var messages by remember { mutableStateOf(listOf<JSONObject>()) }
-    var chat by remember { mutableStateOf<JSONObject?>(null) }
+    var chat by remember { mutableStateOf(start) }
+    LaunchedEffect(Unit) { onStarted() }
     var q by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     var tick by remember { mutableIntStateOf(0) }
@@ -234,28 +240,13 @@ private fun MyFriends() {
             }
         } else {
             TextButton({ chat = null }) { Text("‹ @${c.optString("username")}") }
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState(), reverseScrolling = true)) {
-                messages.forEach { m ->
-                    key("${m.optString("kind")}-${m.optInt("id")}") {
-                        when (m.optString("kind", "voice")) {
-                            "rose" -> RoseChatBubble(
-                                label = m.optString("label").ifEmpty {
-                                    if (m.optBoolean("mine")) "You sent a rose"
-                                    else "You received a rose from @${c.optString("username")}"
-                                },
-                                roses = m.optInt("roses", 1),
-                                amount = m.optDouble("amount"),
-                                symbol = m.optString("symbol"),
-                                mine = m.optBoolean("mine"),
-                                createdAt = m.optString("created_at")
-                            )
-                            else -> VoiceNoteBubble(
-                                m.optString("url"), m.optInt("duration_ms"), m.optBoolean("mine"),
-                                m.optString("created_at"),
-                                if (m.optBoolean("mine")) "You" else "@${c.optString("username")}"
-                            )
-                        }
-                    }
+            LazyColumn(Modifier.weight(1f).fillMaxWidth(), reverseLayout = true) {
+                items(messages.asReversed(), key = { "${it.optString("kind")}-${it.optInt("id")}" }) { m ->
+                    if (m.optString("kind") == "rose") RoseGiftCard(c.optInt("id"), m) { note = it; tick++ }
+                    else VoiceNoteBubble(
+                        m.optString("url"), m.optInt("duration_ms"), m.optBoolean("mine"), m.optString("created_at"),
+                        if (m.optBoolean("mine")) "You" else "@${c.optString("username")}"
+                    )
                 }
             }
             if (note.isNotEmpty()) Text(note)
@@ -331,51 +322,5 @@ private fun SendRoseButton(friendId: Int, friendName: String, enabled: Boolean, 
             },
             dismissButton = { TextButton({ if (!busy) open = false }) { Text("Cancel") } }
         )
-    }
-}
-
-
-/** Rose gift bubble in friend chat — custom rose image + "You sent / You received … from @username". */
-@Composable
-private fun RoseChatBubble(label: String, roses: Int, amount: Double, symbol: String, mine: Boolean, createdAt: String) {
-    val align = if (mine) Alignment.CenterEnd else Alignment.CenterStart
-    Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), contentAlignment = align) {
-        Card(
-            colors = CardDefaults.cardColors(
-                containerColor = if (mine) MaterialTheme.colorScheme.primaryContainer
-                else MaterialTheme.colorScheme.secondaryContainer
-            ),
-            modifier = Modifier.fillMaxWidth(0.85f)
-        ) {
-            Column(
-                Modifier.padding(14.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                RemoteImage("${Config.SITE}/assets/rose_gift.png", Modifier.size(72.dp), ContentScale.Fit, essential = true)
-                Text(
-                    label,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 15.sp
-                )
-                if (roses > 1) {
-                    Text("× $roses", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                }
-                if (amount > 0 && symbol.isNotEmpty()) {
-                    Text(
-                        "$symbol ${if (amount == amount.toLong().toDouble()) "%,.0f".format(amount) else "%,.2f".format(amount)}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                if (createdAt.isNotEmpty()) {
-                    Text(
-                        createdAt.take(16).replace('T', ' '),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-        }
     }
 }

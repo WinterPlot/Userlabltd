@@ -65,7 +65,7 @@ val MORE_ENTRIES = listOf(
 
 private val MORE_GROUPS = listOf(
     "Money" to listOf("Market", "RateAlerts", "Wallet", "Send", "Scan", "Receive", "Merchant", "PayLinks", "Staff", "Shops", "PayLink", "Requests", "Deposit", "Withdraw", "AgentDesk"),
-    "Earn & learn" to listOf("Home", "Tasks", "Videos", "Referrals", "ShareApp", "History"),
+    "Earn & learn" to listOf("Home", "Tasks", "Videos", "Friends", "Referrals", "ShareApp", "History"),
     "Account & help" to listOf("Coach", "Notifications", "Support", "Profile", "Settings", "About")
 )
 
