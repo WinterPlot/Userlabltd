@@ -48,7 +48,7 @@ private fun usdText(v: Double) = String.format(Locale.US, "%,.2f USD", v)
 /** PayPal charges UK members in GBP and everyone else in USD. */
 private fun paypalText(v: Double, cur: String) = String.format(Locale.US, "%,.2f %s", v, cur)
 
-private class DepMethod(val id: String, val label: String, val sub: String, val icon: ImageVector, val logo: Int? = null)
+private class DepMethod(val id: String, val label: String, val sub: String, val icon: ImageVector, val logo: String? = null)
 
 private class DepLoad(val methods: List<DepMethod>, val message: String)
 

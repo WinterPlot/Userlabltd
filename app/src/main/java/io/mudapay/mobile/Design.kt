@@ -364,7 +364,7 @@ fun InputField(label: String, value: String, onValue: (String) -> Unit, modifier
 }
 
 @Composable
-fun Dropdown(label: String, value: String, options: List<Pair<String, String>>, logo: (String) -> Int? = { null }, onSelect: (String) -> Unit) {
+fun Dropdown(label: String, value: String, options: List<Pair<String, String>>, logo: (String) -> String? = { null }, onSelect: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Column {
         Text(label, color = Muted, fontSize = 12.sp, fontWeight = FontWeight.Medium)

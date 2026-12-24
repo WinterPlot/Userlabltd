@@ -352,12 +352,7 @@ private fun RoseChatBubble(label: String, roses: Int, amount: Double, symbol: St
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Image(
-                    painter = painterResource(R.drawable.rose_gift),
-                    contentDescription = "Rose",
-                    modifier = Modifier.size(72.dp),
-                    contentScale = ContentScale.Fit
-                )
+                RemoteImage("${Config.SITE}/assets/rose_gift.png", Modifier.size(72.dp), ContentScale.Fit, essential = true)
                 Text(
                     label,
                     fontWeight = FontWeight.SemiBold,
