@@ -44,12 +44,6 @@
             <data android:scheme="geo"/>
         </intent>
         <package android:name="com.google.android.apps.maps"/>
-        <!-- WalletConnect: lets the wallet list mark these wallet apps as installed. -->
-        <package android:name="io.metamask"/>
-        <package android:name="com.wallet.crypto.trustapp"/>
-        <package android:name="me.rainbow"/>
-        <package android:name="io.safepal.wallet"/>
-        <package android:name="org.toshi"/>
     </queries>
     <application android:name=".MudaApp" android:label="MudaPay" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:theme="@style/Theme.MudaPay" android:usesCleartextTraffic="false" android:allowBackup="false" android:supportsRtl="true">
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_mudapay"/>
@@ -59,13 +53,6 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
-            </intent-filter>
-            <!-- WalletConnect: the external wallet app returns to MudaPay through this link. -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW"/>
-                <category android:name="android.intent.category.DEFAULT"/>
-                <category android:name="android.intent.category.BROWSABLE"/>
-                <data android:scheme="mudapay-wc" android:host="request"/>
             </intent-filter>
             <!-- Payment links: https://<site>/pay/CODE (shared on WhatsApp) and mudapay://paylink?c=CODE (the "Pay in MudaPay" button of the web page). -->
             <intent-filter>

@@ -187,7 +187,7 @@ fun CryptoWalletScreen(nav: (String) -> Unit) {
         c == null -> ErrorBox(cfgError ?: "", onRetry = { attempt++ })
         !c.enabled -> WalletPausedPage(onRetry = { cfg = null; attempt++ })
         else -> when (page) {
-            WPage.Intro -> IntroPage(onCreate = { page = WPage.Create }, onImport = { page = WPage.Import }, onExternal = { nav("ExternalWallet") })
+            WPage.Intro -> IntroPage(onCreate = { page = WPage.Create }, onImport = { page = WPage.Import })
             WPage.Create -> CreatePage(onDone = { home() })
             WPage.Import -> ImportPage(onDone = { home() })
             WPage.Home -> {
@@ -198,7 +198,6 @@ fun CryptoWalletScreen(nav: (String) -> Unit) {
                     onHistory = { page = WPage.History },
                     onBackup = { page = WPage.Backup },
                     onBook = { page = WPage.Book },
-                    onExternal = { nav("ExternalWallet") },
                     onRemoved = { home() })
             }
             WPage.Receive -> addresses?.let { ReceivePage(c, it) }
@@ -254,7 +253,7 @@ private fun IntroStep(n: String, title: String, text: String) {
 }
 
 @Composable
-private fun IntroPage(onCreate: () -> Unit, onImport: () -> Unit, onExternal: () -> Unit) {
+private fun IntroPage(onCreate: () -> Unit, onImport: () -> Unit) {
     val ctx = LocalContext.current
     var error by remember { mutableStateOf<String?>(null) }
     fun guard(go: () -> Unit) { val why = WalletVault.unavailableReason(ctx); if (why != null) error = L(why) else { error = null; go() } }
@@ -279,8 +278,6 @@ private fun IntroPage(onCreate: () -> Unit, onImport: () -> Unit, onExternal: ()
         error?.let { InfoBanner(it, Danger, MudaIcons.Info) }
         PrimaryButton(L("CREATE A NEW WALLET"), { guard(onCreate) }, icon = MudaIcons.Add)
         PrimaryButton(L("I ALREADY HAVE A WALLET"), { guard(onImport) }, color = Dark, icon = MudaIcons.Download)
-        PrimaryButton(L("CONNECT AN EXTERNAL WALLET"), onExternal, color = Soft, contentColor = GreenDark, icon = MudaIcons.Link)
-        Text(L("MetaMask, Trust Wallet and other WalletConnect wallets approve each payment in their own app."), color = Muted, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         Spacer(Modifier.height(8.dp))
     }
 }
@@ -389,7 +386,7 @@ private fun parsePrices(d: JSONObject): Map<String, Double> {
 private fun HomePage(
     cfg: WConfig, addr: WalletAddresses, refreshKey: Int,
     onReceive: () -> Unit, onSend: (String?) -> Unit, onHistory: () -> Unit, onBackup: () -> Unit, onBook: () -> Unit,
-    onExternal: () -> Unit, onRemoved: () -> Unit
+    onRemoved: () -> Unit
 ) {
     val ctx = LocalContext.current
     var balances by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
@@ -497,7 +494,6 @@ private fun HomePage(
         Column(Modifier.fillMaxWidth().card()) {
             WalletRow(L("Transaction history"), MudaIcons.History, onHistory)
             WalletRow(L("Address book"), MudaIcons.Contacts, onBook)
-            WalletRow(L("Connect external wallet"), MudaIcons.Link, onExternal)
             WalletRow(L("Back up recovery phrase"), MudaIcons.Security, onBackup)
             WalletRow(L("Remove wallet from this phone"), MudaIcons.Warning, { removeError = null; askRemove = true }, tint = Danger)
         }

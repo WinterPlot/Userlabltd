@@ -18,15 +18,3 @@
 -keep class org.bouncycastle.** { *; }
 -dontwarn org.bouncycastle.**
 
-# WalletConnect / Reown AppKit (from the Reown Android docs)
--keepattributes *Annotation*
--keep class com.sun.jna.** { *; }
--keepclassmembers class com.sun.jna.** {
-    native <methods>;
-    *;
-}
--keep class uniffi.** { *; }
--dontwarn uniffi.**
--dontwarn com.sun.jna.**
--keep class com.reown.** { *; }
--dontwarn com.reown.**

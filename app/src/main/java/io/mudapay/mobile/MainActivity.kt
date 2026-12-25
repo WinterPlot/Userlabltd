@@ -372,7 +372,6 @@ private fun MainShell() {
                 composable("AgentDesk") { NeedsInternet { AgentDeskScreen() } }
                 composable("Market") { MarketScreen(::nav) { navController.popBackStack() } }
                 composable("Wallet") { NeedsInternet { CryptoWalletScreen(::nav) } }
-                composable("ExternalWallet") { NeedsInternet { ExternalWalletScreen(::nav) } }
             }
         }
         if (showBanner) OfflineBanner(if (isTab) Modifier else Modifier.navigationBarsPadding())

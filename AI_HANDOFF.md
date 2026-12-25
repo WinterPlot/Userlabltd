@@ -22,7 +22,7 @@ Done:
 - Static checks on this zip: all 89 Kotlin files have balanced braces, all XML parses. **Not compiled.**
 
 To do (in this order):
-1. Push this project to GitHub and wait for the first release build. If it fails, run `gh run view <id> --log-failed | tail -40` and fix. Likeliest cause: R8 (minify/shrink is on) with web3j, OpenCV or Reown AppKit; add `-keep` / `-dontwarn` rules in `app/proguard-rules.pro` (only add lines).
+1. Push this project to GitHub and wait for the first release build. If it fails, run `gh run view <id> --log-failed | tail -40` and fix. Likeliest cause: R8 (minify/shrink is on) with web3j, OpenCV; add `-keep` / `-dontwarn` rules in `app/proguard-rules.pro` (only add lines).
 2. Firebase Console, project `mudapay` (number 935330728556): Project settings > Your apps > `io.mudapay.mobile` > Add fingerprint: add the SHA-1 and SHA-256 above. Keep the old fingerprint (`0b2fd771...`, the one in `google-services.json`).
 3. Google Cloud Console, same project: APIs & Services > Credentials. Make sure an Android OAuth client exists for package `io.mudapay.mobile` with the new SHA-1 (Firebase often creates it). Keep the Web client (its ID = `Config.GOOGLE_WEB_CLIENT_ID` and server `db/google_config.php`). OAuth consent screen must be published, not Testing. Allow a few minutes.
 4. Install the release APK. Members with an older build must **uninstall once** (different signing key), which removes offline data on the phone. Later updates install over the app.

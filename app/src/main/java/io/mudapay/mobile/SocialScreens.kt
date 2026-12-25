@@ -110,7 +110,6 @@ fun SettingsPane(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 private fun SettingsHome(nav: (String) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 4.dp, bottom = 28.dp)) {
-        ListRow(L("Connect external wallet"), MudaIcons.Link, { nav("ExternalWallet") })
         ListRow(L("Share the app"), MudaIcons.Share, { nav("ShareApp") })
         ListRow(L("Support center"), MudaIcons.SupportAgent, { nav("Support") })
         ListDivider()

@@ -104,11 +104,5 @@ dependencies {
     implementation("com.google.mlkit:face-detection:16.1.7")
     // Crypto Wallet: BIP-39 / BIP-32 keys and transaction signing, all on the phone (the Android flavour avoids Java 8 APIs missing below API 24)
     implementation("org.web3j:crypto:4.8.7-android")
-    // Connect external wallet (WalletConnect / Reown AppKit, BNB Chain). AppKit draws its wallet picker with Compose Material 2 + Accompanist sheet navigation.
-    implementation(platform("com.reown:android-bom:1.3.3"))
-    implementation("com.reown:android-core")
-    implementation("com.reown:appkit")
-    implementation("androidx.compose.material:material:1.7.6")
-    implementation("com.google.accompanist:accompanist-navigation-material:0.34.0")
     debugImplementation("androidx.compose.ui:ui-tooling:1.7.6")
 }

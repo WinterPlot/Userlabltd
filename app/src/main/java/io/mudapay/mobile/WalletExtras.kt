@@ -331,7 +331,7 @@ private fun TxCopyRow(label: String, value: String) {
 
 /**
  * Status of one wallet transaction: Pending (checked every 5 seconds), Confirmed or Failed, with the transaction id and a
- * "View on BscScan" button. Used after a send, from the history list, and for payments approved in an external wallet.
+ * "View on BscScan" button. Used after a send, from the history list.
  * The status comes from the server (GET /wallet/tx), which reads it from the blockchain.
  */
 @Composable
