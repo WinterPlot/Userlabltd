@@ -274,14 +274,16 @@ private fun SendRoseButton(friendId: Int, friendName: String, enabled: Boolean, 
     var count by remember { mutableIntStateOf(1) }
     var quote by remember { mutableStateOf<JSONObject?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var idem by remember { mutableStateOf(newIdemKey()) }
     val scope = rememberCoroutineScope()
     TextButton(onClick = {
         open = true
+        idem = newIdemKey()
         scope.launch {
             val r = Api.call("GET", "/friends/$friendId/rose", query = mapOf("count" to "1"))
             if (r.ok) quote = r.data
         }
-    }, enabled = enabled) { Text("🌹 Send rose") }
+    }, enabled = enabled) { Text("🎁 Gift a rose") }
     if (open) {
         AlertDialog(
             onDismissRequest = { if (!busy) open = false },
@@ -290,9 +292,9 @@ private fun SendRoseButton(friendId: Int, friendName: String, enabled: Boolean, 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("1 rose = $1 (converted to your currency).")
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        TextButton({ count = (count - 1).coerceAtLeast(1) }, enabled = !busy && count > 1) { Text("−") }
+                        TextButton({ count = (count - 1).coerceAtLeast(1); idem = newIdemKey() }, enabled = !busy && count > 1) { Text("−") }
                         Text("$count", style = MaterialTheme.typography.titleLarge)
-                        TextButton({ count = (count + 1).coerceAtMost(100) }, enabled = !busy && count < 100) { Text("+") }
+                        TextButton({ count = (count + 1).coerceAtMost(100); idem = newIdemKey() }, enabled = !busy && count < 100) { Text("+") }
                     }
                     LaunchedEffect(count) {
                         val r = Api.call("GET", "/friends/$friendId/rose", query = mapOf("count" to "$count"))
@@ -311,8 +313,10 @@ private fun SendRoseButton(friendId: Int, friendName: String, enabled: Boolean, 
                 TextButton({
                     scope.launch {
                         busy = true
-                        val r = Api.call("POST", "/friends/$friendId/rose", JSONObject().put("count", count))
+                        val r = Api.call("POST", "/friends/$friendId/rose", JSONObject().put("count", count), idem = idem)
                         busy = false
+                        // keep the same key if the answer was lost, so a retry cannot charge twice
+                        if (r.http != 0) idem = newIdemKey()
                         if (r.ok) {
                             open = false
                             onDone("Sent $count rose${if (count == 1) "" else "s"} 🌹")

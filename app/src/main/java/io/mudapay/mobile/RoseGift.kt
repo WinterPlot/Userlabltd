@@ -39,7 +39,7 @@ fun RoseGiftCard(friendId: Int, m: JSONObject, onDone: (String) -> Unit) {
 
     fun answer(action: String) = scope.launch {
         busy = true
-        val r = Api.call("POST", "/friends/$friendId/rose/$id/$action", JSONObject())
+        val r = Api.call("POST", "/friends/$friendId/rose/$id/$action", JSONObject(), idem = "rose-$action-$id-gift-0001")
         busy = false
         onDone(if (!r.ok) r.error?.optString("message") ?: "Please try again."
                else if (action == "accept") "Rose accepted 🌹" else "Rose declined")
