@@ -178,6 +178,7 @@ fun RewardsScreen(nav: (String) -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
                     StreakCard(daily, user.str("symbol"), claimMsg)
                     MenuCard {
+                        MenuRow("Chat & gifts", "Message friends and send gift boxes", MudaIcons.Groups, { nav("Friends") })
                         MenuRow(L("Daily tasks"), L("Learn and complete activities"), MudaIcons.TaskAlt, { nav("Tasks") }, trailing = "${tasks.int("done_today")}/${tasks.int("per_day")}")
                         MenuRow(L("Videos"), L("Updates and tutorials"), MudaIcons.PlayCircle, { nav("Videos") })
                         MenuRow(L("My referrals"), L("Who joined and your QR code"), MudaIcons.Groups, { nav("Referrals") }, trailing = "${user.int("referrals_active")}", last = true)
@@ -530,6 +531,7 @@ fun ProfileScreen(nav: (String) -> Unit) {
             }
         }
         Spacer(Modifier.height(6.dp))
+        ListRow("Preview & customize profile", MudaIcons.AccountCircle, { nav("ProfilePreview") }, subtitle = "See your photo and how friends see you")
         ListRow(L("My referrals"), MudaIcons.Groups, { nav("Referrals") }, subtitle = L("Who joined with your link"))
         ListRow(L("Transaction history"), MudaIcons.ReceiptLong, { nav("History") }, subtitle = L("Rewards and withdrawals"))
         ListRow(L("Notifications"), MudaIcons.Notifications, { nav("Notifications") }, subtitle = L("Account updates"))

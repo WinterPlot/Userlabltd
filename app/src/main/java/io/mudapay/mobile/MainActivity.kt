@@ -226,7 +226,7 @@ private val TAB_ROUTES = TABS.map { it.route } + listOf("Tasks", "Videos")
 private fun barRoute(route: String) = if (route == "Tasks" || route == "Videos") "RewardsHub" else route
 private val GRADIENT_ROUTES = emptySet<String>()   // Market is a dark screen with its own top bar: light status-bar icons there, dark everywhere else
 /** Only these routes may be opened (also protects against a bad route inside a push payload). */
-private val KNOWN_ROUTES: Set<String> by lazy { (TAB_ROUTES + MORE_ENTRIES.map { it.route } + listOf("More", "WithdrawalDetail", "Referrals", "CryptoPay", "ShopMode", InboxMsg.ROUTE)).toSet() }
+private val KNOWN_ROUTES: Set<String> by lazy { (TAB_ROUTES + MORE_ENTRIES.map { it.route } + listOf("More", "ProfilePreview", "WithdrawalDetail", "Referrals", "CryptoPay", "ShopMode", InboxMsg.ROUTE)).toSet() }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -302,6 +302,7 @@ private fun MainShell() {
     Column(Modifier.fillMaxSize().background(Page)) {
         if (!isTab && route != "Market") {
             val title = when (route) {
+                "ProfilePreview" -> "Profile preview"
                 "Settings" -> Ui.settingsPage?.let { settingsPageTitle(it) } ?: "Settings"
                 "More" -> "Menu"
                 "Birthday" -> "Date of birth"
@@ -339,6 +340,7 @@ private fun MainShell() {
                 composable("Tasks") { TasksScreen() }
                 composable("Withdraw") { WithdrawScreen(::nav) }
                 composable("Profile") { ProfileScreen(::nav) }
+                composable("ProfilePreview") { ProfilePreviewScreen() }
                 composable("More") { MoreScreen(::nav) }
                 composable("Referrals") { ReferralsScreen() }
                 composable("Friends") { NeedsInternet { FriendsScreen() } }
