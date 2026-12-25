@@ -283,14 +283,23 @@ private fun SendRoseButton(friendId: Int, friendName: String, enabled: Boolean, 
             val r = Api.call("GET", "/friends/$friendId/rose", query = mapOf("count" to "1"))
             if (r.ok) quote = r.data
         }
-    }, enabled = enabled) { Text("🎁 Gift a rose") }
+    }, enabled = enabled) {
+        androidx.compose.foundation.Image(
+            androidx.compose.ui.res.painterResource(R.drawable.gift_box), "Gift box", Modifier.size(40.dp))
+        Text("  Gift box")
+    }
     if (open) {
         AlertDialog(
             onDismissRequest = { if (!busy) open = false },
-            title = { Text("Send rose to @$friendName") },
+            title = { Text("Gift box for @$friendName") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("1 rose = $1 (converted to your currency).")
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        listOf(1, 3, 10, 25).forEach { n ->
+                            TextButton({ count = n; idem = newIdemKey() }, enabled = !busy) { Text("🌹$n") }
+                        }
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         TextButton({ count = (count - 1).coerceAtLeast(1); idem = newIdemKey() }, enabled = !busy && count > 1) { Text("−") }
                         Text("$count", style = MaterialTheme.typography.titleLarge)
