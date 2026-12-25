@@ -251,7 +251,8 @@ private fun MyFriends(start: JSONObject?, onStarted: () -> Unit) {
             }
             if (note.isNotEmpty()) Text(note)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                SendRoseButton(c.optInt("id"), c.optString("username"), enabled = !busy) { note = it; tick++ }
+                SendGiftButton(false, c.optInt("id"), c.optString("username"), enabled = !busy) { note = it; tick++ }
+                SendGiftButton(true, c.optInt("id"), c.optString("username"), enabled = !busy) { note = it; tick++ }
             }
             VoiceNoteRecorderButton(enabled = !busy, busy = busy, onRecorded = { file, ms ->
                 scope.launch {
@@ -267,47 +268,73 @@ private fun MyFriends(start: JSONObject?, onStarted: () -> Unit) {
     }
 }
 
-/** Send 1–100 roses to a friend (1 rose = 1 USD in local currency). */
+/** Send roses (1 USD each, up to 100) or gift boxes (10 USD each, up to 10). The transaction PIN approves every gift. */
 @Composable
-private fun SendRoseButton(friendId: Int, friendName: String, enabled: Boolean, onDone: (String) -> Unit) {
+private fun SendGiftButton(box: Boolean, friendId: Int, friendName: String, enabled: Boolean, onDone: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
+    var askPin by remember { mutableStateOf(false) }
     var count by remember { mutableIntStateOf(1) }
     var quote by remember { mutableStateOf<JSONObject?>(null) }
     var busy by remember { mutableStateOf(false) }
     var idem by remember { mutableStateOf(newIdemKey()) }
     val scope = rememberCoroutineScope()
+    val ctx = LocalContext.current
+    val kind = if (box) "box" else "rose"
+    val name = if (box) "Gift box" else "Rose"
+    val icon = if (box) "🎁" else "🌹"
+    val max = if (box) 10 else 100
+    val presets = if (box) listOf(1, 2, 5, 10) else listOf(1, 3, 10, 25)
+
+    fun send(pin: String) {
+        scope.launch {
+            busy = true
+            val body = JSONObject().put("count", count).put("kind", kind)
+            if (pin.isNotEmpty()) body.put("pin", pin)
+            val r = Api.call("POST", "/friends/$friendId/rose", body, idem = idem)
+            busy = false
+            // keep the same key if the answer was lost, so a retry cannot charge twice
+            if (r.http != 0) idem = newIdemKey()
+            if (r.ok) {
+                open = false
+                onDone("$name sent $icon")
+            } else onDone(r.error?.optString("message") ?: "Could not send the gift.")
+        }
+    }
+
     TextButton(onClick = {
+        count = 1
+        quote = null
         open = true
         idem = newIdemKey()
-        scope.launch {
-            val r = Api.call("GET", "/friends/$friendId/rose", query = mapOf("count" to "1"))
-            if (r.ok) quote = r.data
-        }
     }, enabled = enabled) {
-        androidx.compose.foundation.Image(
-            androidx.compose.ui.res.painterResource(R.drawable.gift_box), "Gift box", Modifier.size(40.dp))
-        Text("  Gift box")
+        if (box) androidx.compose.foundation.Image(
+            androidx.compose.ui.res.painterResource(R.drawable.gift_box), null, Modifier.size(40.dp))
+        else Text("🌹")
+        Text("  $name")
     }
-    if (open) {
+    if (askPin) PinPromptDialog("Confirm payment", onDismiss = { askPin = false }) { pin -> askPin = false; send(pin) }
+    if (open && !askPin) {
         AlertDialog(
             onDismissRequest = { if (!busy) open = false },
-            title = { Text("Gift box for @$friendName") },
+            title = { Text("$name for @$friendName") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("1 rose = $1 (converted to your currency).")
+                    Text(if (box) "1 gift box = $10 (converted to your currency)." else "1 rose = $1 (converted to your currency).")
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        listOf(1, 3, 10, 25).forEach { n ->
-                            TextButton({ count = n; idem = newIdemKey() }, enabled = !busy) { Text("🌹$n") }
+                        presets.forEach { n ->
+                            TextButton({ count = n; idem = newIdemKey() }, enabled = !busy) { Text("$icon$n") }
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         TextButton({ count = (count - 1).coerceAtLeast(1); idem = newIdemKey() }, enabled = !busy && count > 1) { Text("−") }
                         Text("$count", style = MaterialTheme.typography.titleLarge)
-                        TextButton({ count = (count + 1).coerceAtMost(100); idem = newIdemKey() }, enabled = !busy && count < 100) { Text("+") }
+                        TextButton({ count = (count + 1).coerceAtMost(max); idem = newIdemKey() }, enabled = !busy && count < max) { Text("+") }
                     }
                     LaunchedEffect(count) {
-                        val r = Api.call("GET", "/friends/$friendId/rose", query = mapOf("count" to "$count"))
+                        quote = null
+                        val r = Api.call("GET", "/friends/$friendId/rose", query = mapOf("count" to "$count", "kind" to kind))
                         if (r.ok) quote = r.data
+                        else onDone(r.error?.optString("message") ?: "Could not get the price.")
                     }
                     val q = quote
                     if (q != null) {
@@ -320,16 +347,9 @@ private fun SendRoseButton(friendId: Int, friendName: String, enabled: Boolean, 
             },
             confirmButton = {
                 TextButton({
-                    scope.launch {
-                        busy = true
-                        val r = Api.call("POST", "/friends/$friendId/rose", JSONObject().put("count", count), idem = idem)
-                        busy = false
-                        // keep the same key if the answer was lost, so a retry cannot charge twice
-                        if (r.http != 0) idem = newIdemKey()
-                        if (r.ok) {
-                            open = false
-                            onDone("Sent $count rose${if (count == 1) "" else "s"} 🌹")
-                        } else onDone(r.error?.optString("message") ?: "Could not send rose.")
+                    val pinRequired = quote?.optBoolean("pin_required") == true
+                    AppLock.requireForPayment(ctx.findActivity(), "Confirm payment", "Confirm it's you to send this gift") {
+                        if (pinRequired) askPin = true else send("")
                     }
                 }, enabled = !busy && quote != null) { Text(if (busy) "Sending…" else "Send") }
             },

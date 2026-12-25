@@ -40,6 +40,4 @@ USD total + per-asset USD, hide-balance toggle, transaction status screen (Pendi
 polls GET /wallet/tx), send confirmation bottom sheet (bold address, first/last 6 highlighted, fee in BNB + USD, total),
 "Add BNB for fees" warning, address book (paste / scan QR / save / pick, stored on the phone per account), bigger receive QR with
 New file: WalletExtras.kt. ScanPay.kt: CameraScanner and ScanOverlay are now public (reused to scan an address).
-and the AppKit.setDelegate line if it does not compile) or pasted by the member, then POST /wallet/track and the status screen opens.
-Server: GET /wallet/balances now also returns "prices" {BNB, USDT} (display only, from the Market cache); new POST /wallet/track
-{asset, txid, from, to, amount}. Both unlinted here (no PHP available): run php -l on api/v1/lib_wallet.php and index.php.
+Server: GET /wallet/balances now also returns "prices" {BNB, USDT} (display only, from the Market cache).

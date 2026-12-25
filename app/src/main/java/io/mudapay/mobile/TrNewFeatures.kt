@@ -3,6 +3,14 @@ package io.mudapay.mobile
 /** Translations for rate alerts and fingerprint approval (fr, pt, sw, rw, ha, cs). English is the key. */
 object NewFeatureText {
     private val fr = mapOf(
+        "Who joined with your link and who qualified for a reward." to "Qui a rejoint avec votre lien et qui donne droit à une récompense.",
+        "%1 of %2 friends qualified" to "%1 amis qualifiés sur %2",
+        "You get %1 per friend once %2 friends qualify." to "Vous recevez %1 par ami dès que %2 amis sont qualifiés.",
+        "A friend counts with a verified ID and one payment of at least %1, held %2 days. Deposits don't count." to "Un ami compte avec une pièce d’identité vérifiée et un paiement d’au moins %1, après %2 jours. Les dépôts ne comptent pas.",
+        "Qualified" to "Qualifié",
+        "You earned a reward for this friend." to "Vous avez gagné une récompense pour cet ami.",
+        "This friend qualified." to "Cet ami est qualifié.",
+        "This friend has not qualified yet." to "Cet ami n’est pas encore qualifié.",
         "Secure download · verified before install" to "Téléchargement sécurisé · vérifié avant l’installation",
         "Narrator" to "Narrateur",
         "Your phone says out loud when money arrives or leaves. Silent in silent or vibrate mode." to "Votre téléphone annonce à voix haute l’argent reçu ou envoyé. Muet en mode silencieux ou vibreur.",
@@ -135,6 +143,14 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Évitez de saisir votre PIN. Votre PIN reste disponible en secours."
     )
     private val pt = mapOf(
+        "Who joined with your link and who qualified for a reward." to "Quem aderiu com o seu link e quem se qualificou para uma recompensa.",
+        "%1 of %2 friends qualified" to "%1 de %2 amigos qualificados",
+        "You get %1 per friend once %2 friends qualify." to "Recebe %1 por amigo quando %2 amigos se qualificarem.",
+        "A friend counts with a verified ID and one payment of at least %1, held %2 days. Deposits don't count." to "Um amigo conta com identidade verificada e um pagamento de pelo menos %1, após %2 dias. Os depósitos não contam.",
+        "Qualified" to "Qualificado",
+        "You earned a reward for this friend." to "Ganhou uma recompensa por este amigo.",
+        "This friend qualified." to "Este amigo qualificou-se.",
+        "This friend has not qualified yet." to "Este amigo ainda não se qualificou.",
         "Secure download · verified before install" to "Transferência segura · verificada antes da instalação",
         "Rate alerts" to "Alertas de câmbio",
         "Get notified when an exchange rate reaches your target" to "Seja avisado quando uma taxa de câmbio atingir o seu objetivo",
@@ -182,6 +198,14 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Evite escrever o PIN. O seu PIN continua disponível como alternativa."
     )
     private val sw = mapOf(
+        "Who joined with your link and who qualified for a reward." to "Nani alijiunga kwa kiungo chako na nani amestahili zawadi.",
+        "%1 of %2 friends qualified" to "Marafiki %1 kati ya %2 wamestahili",
+        "You get %1 per friend once %2 friends qualify." to "Unapata %1 kwa kila rafiki pindi marafiki %2 watakapostahili.",
+        "A friend counts with a verified ID and one payment of at least %1, held %2 days. Deposits don't count." to "Rafiki anahesabiwa akiwa na kitambulisho kilichothibitishwa na malipo moja ya angalau %1, baada ya siku %2. Amana hazihesabiwi.",
+        "Qualified" to "Amestahili",
+        "You earned a reward for this friend." to "Umepata zawadi kwa rafiki huyu.",
+        "This friend qualified." to "Rafiki huyu amestahili.",
+        "This friend has not qualified yet." to "Rafiki huyu bado hajastahili.",
         "Secure download · verified before install" to "Upakuaji salama · unakaguliwa kabla ya kusakinisha",
         "Rate alerts" to "Arifa za viwango",
         "Get notified when an exchange rate reaches your target" to "Pata arifa kiwango cha kubadilisha fedha kikifikia lengo lako",
@@ -229,6 +253,14 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Ruka kuandika PIN. PIN yako inabaki kama njia mbadala."
     )
     private val rw = mapOf(
+        "Who joined with your link and who qualified for a reward." to "Abinjiye bakoresheje umurongo wawe n’abujuje ibisabwa ngo ubone igihembo.",
+        "%1 of %2 friends qualified" to "Inshuti %1 kuri %2 zujuje ibisabwa",
+        "You get %1 per friend once %2 friends qualify." to "Ubona %1 kuri buri nshuti iyo inshuti %2 zujuje ibisabwa.",
+        "A friend counts with a verified ID and one payment of at least %1, held %2 days. Deposits don't count." to "Inshuti irabarwa iyo indangamuntu yayo yemejwe kandi yishyuye nibura %1 icyarimwe, nyuma y’iminsi %2. Kubitsa ntibibarwa.",
+        "Qualified" to "Yujuje ibisabwa",
+        "You earned a reward for this friend." to "Wabonye igihembo kubera iyi nshuti.",
+        "This friend qualified." to "Iyi nshuti yujuje ibisabwa.",
+        "This friend has not qualified yet." to "Iyi nshuti ntiruzuza ibisabwa.",
         "Secure download · verified before install" to "Gukuramo bifite umutekano · bisuzumwa mbere yo gushyiraho",
         "Rate alerts" to "Imenyesha z’ibiciro",
         "Get notified when an exchange rate reaches your target" to "Menyeshwa igiciro cy’ivunjisha kigeze ku ntego yawe",
@@ -276,6 +308,14 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Irinde kwandika PIN. PIN yawe iracyakoreshwa nk’ubundi buryo."
     )
     private val ha = mapOf(
+        "Who joined with your link and who qualified for a reward." to "Wanda ya shiga ta hanyar haɗinka da wanda ya cancanci lada.",
+        "%1 of %2 friends qualified" to "Abokai %1 cikin %2 sun cancanta",
+        "You get %1 per friend once %2 friends qualify." to "Kana samun %1 kan kowane aboki idan abokai %2 sun cancanta.",
+        "A friend counts with a verified ID and one payment of at least %1, held %2 days. Deposits don't count." to "Aboki yana ƙirguwa idan an tabbatar da ID ɗinsa kuma ya yi biya guda na aƙalla %1, bayan kwanaki %2. Ba a ƙirga ajiyar kuɗi.",
+        "Qualified" to "Ya cancanta",
+        "You earned a reward for this friend." to "Ka samu lada saboda wannan aboki.",
+        "This friend qualified." to "Wannan aboki ya cancanta.",
+        "This friend has not qualified yet." to "Wannan aboki bai cancanta ba tukuna.",
         "Secure download · verified before install" to "Saukewa mai tsaro · ana tantancewa kafin shigarwa",
         "Rate alerts" to "Faɗakarwar farashi",
         "Get notified when an exchange rate reaches your target" to "Samu sanarwa idan farashin musayar ya kai burinka",
@@ -323,6 +363,14 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Ka guji rubuta PIN. PIN ɗinka na nan a matsayin madadin."
     )
     private val cs = mapOf(
+        "Who joined with your link and who qualified for a reward." to "Kdo se přidal přes váš odkaz a kdo splnil podmínky odměny.",
+        "%1 of %2 friends qualified" to "Podmínky splnilo %1 z %2 přátel",
+        "You get %1 per friend once %2 friends qualify." to "Za každého přítele dostanete %1, jakmile podmínky splní %2 přátel.",
+        "A friend counts with a verified ID and one payment of at least %1, held %2 days. Deposits don't count." to "Přítel se počítá s ověřeným dokladem a jednou platbou alespoň %1, po %2 dnech. Vklady se nepočítají.",
+        "Qualified" to "Splnil podmínky",
+        "You earned a reward for this friend." to "Za tohoto přítele jste získali odměnu.",
+        "This friend qualified." to "Tento přítel splnil podmínky.",
+        "This friend has not qualified yet." to "Tento přítel zatím nesplnil podmínky.",
         "Secure download · verified before install" to "Zabezpečené stažení · ověřeno před instalací",
         "Rate alerts" to "Upozornění na kurz",
         "Get notified when an exchange rate reaches your target" to "Dostaňte upozornění, když směnný kurz dosáhne vašeho cíle",

@@ -14,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -64,14 +65,14 @@ fun ReferralsScreen(vm: ReferralsViewModel = viewModel()) {
         DetailDialog(DetailData(
             r.str("name", "Member"), MudaIcons.Groups, if (active) GreenDark else Blue,
             headline = if (active && r.dbl("earned") > 0) L("+") + money(symbol, r.dbl("earned")) else null,
-            status = if (active) "Active" else "Pending", subtitle = r.str("phone_masked"),
+            status = if (active) "Active" else if (isQualified(r)) "Qualified" else "Pending", subtitle = r.str("phone_masked"),
             rows = if (active && r.dbl("earned") > 0) listOf("Joined" to r.str("joined_at").take(10), "Earned" to money(symbol, r.dbl("earned"))) else listOf("Joined" to r.str("joined_at").take(10)),
-            hint = if (active) (if (r.dbl("earned") > 0) "This member made a first deposit. You earned your commission." else "This member made a first deposit.") else "This member joined with your link."
+            hint = if (active) "You earned a reward for this friend." else if (isQualified(r)) "This friend qualified." else "This friend has not qualified yet."
         )) { picked = null }
     }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { PageIntro("My referrals", "Who joined with your link and who made a first deposit.", MudaIcons.Groups) }
+        item { PageIntro("My referrals", "Who joined with your link and who qualified for a reward.", MudaIcons.Groups) }
         item { InviteCard(user.str("referral_link")) }
         when (st) {
             is ReferralsViewModel.State.Loading -> item { LoadingBox() }
@@ -89,6 +90,8 @@ fun ReferralsScreen(vm: ReferralsViewModel = viewModel()) {
                         if (earned > 0) MiniStat("EARNED", money(st.d.str("symbol", symbol), earned), GreenDark, Modifier.weight(1f)) { filter = "active" }
                     }
                 }
+                val rule = st.d.optJSONObject("rule")
+                if (rule != null && rule.dbl("reward") > 0) item { RuleCard(rule, st.d.str("symbol", symbol)) }
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("all" to "All", "active" to "Active", "pending" to "Pending").forEach { (k, label) ->
@@ -106,6 +109,20 @@ fun ReferralsScreen(vm: ReferralsViewModel = viewModel()) {
 }
 
 private fun isActive(r: JSONObject) = r.str("status") == "active" || r.bool("active")
+private fun isQualified(r: JSONObject) = r.str("status") == "qualified"
+
+/** Progress towards the reward; the numbers come from the server ("rule" in GET /referrals). */
+@Composable
+private fun RuleCard(rule: JSONObject, symbol: String) {
+    val done = rule.int("qualified")
+    val need = rule.int("required").coerceAtLeast(1)
+    Column(Modifier.fillMaxWidth().card(RoundedCornerShape(18.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(L("%1 of %2 friends qualified").replace("%1", done.toString()).replace("%2", need.toString()), color = Dark, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        LinearProgressIndicator(progress = { (done.toFloat() / need).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)), color = Green, trackColor = Soft)
+        Text(L("You get %1 per friend once %2 friends qualify.").replace("%1", money(symbol, rule.dbl("reward"))).replace("%2", need.toString()), color = Ink, fontSize = 12.sp)
+        Text(L("A friend counts with a verified ID and one payment of at least %1, held %2 days. Deposits don't count.").replace("%1", money(symbol, rule.dbl("min_payment"))).replace("%2", rule.int("hold_days").toString()), color = Muted, fontSize = 12.sp)
+    }
+}
 
 @Composable
 private fun MiniStat(label: String, value: String, color: Color, modifier: Modifier, onClick: () -> Unit) {
@@ -129,7 +146,7 @@ private fun ReferralRow(r: JSONObject, symbol: String, onClick: () -> Unit) {
             Text(sub, color = Muted, fontSize = 11.sp)
         }
         Column(horizontalAlignment = Alignment.End) {
-            Pill(if (active) "Active" else "Pending", if (active) GreenDark else Blue)
+            Pill(if (active) "Active" else if (isQualified(r)) "Qualified" else "Pending", if (active || isQualified(r)) GreenDark else Blue)
             if (active && r.dbl("earned") > 0) Text(L("+") + money(symbol, r.dbl("earned")), color = GreenDark, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
         }
     }
