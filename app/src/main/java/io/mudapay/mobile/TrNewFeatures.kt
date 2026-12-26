@@ -3,6 +3,17 @@ package io.mudapay.mobile
 /** Translations for rate alerts and fingerprint approval (fr, pt, sw, rw, ha, cs). English is the key. */
 object NewFeatureText {
     private val fr = mapOf(
+        "All" to "Tout",
+        "Unread" to "Non lus",
+        "Money" to "Argent",
+        "Messages" to "Messages",
+        "Account" to "Compte",
+        "Mark all as read" to "Tout marquer comme lu",
+        "Earlier" to "Plus tôt",
+        "Open chat" to "Ouvrir la discussion",
+        "View transactions" to "Voir les transactions",
+        "Open Agent desk" to "Ouvrir l’espace agent",
+        "Open payment links" to "Ouvrir les liens de paiement",
         "Message" to "Message",
         "Message not sent" to "Message non envoyé",
         "Slide to cancel" to "Glissez pour annuler",
@@ -156,6 +167,17 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Évitez de saisir votre PIN. Votre PIN reste disponible en secours."
     )
     private val pt = mapOf(
+        "All" to "Tudo",
+        "Unread" to "Não lidas",
+        "Money" to "Dinheiro",
+        "Messages" to "Mensagens",
+        "Account" to "Conta",
+        "Mark all as read" to "Marcar tudo como lido",
+        "Earlier" to "Anteriores",
+        "Open chat" to "Abrir conversa",
+        "View transactions" to "Ver transações",
+        "Open Agent desk" to "Abrir painel de agente",
+        "Open payment links" to "Abrir links de pagamento",
         "Message" to "Mensagem",
         "Message not sent" to "Mensagem não enviada",
         "Slide to cancel" to "Deslize para cancelar",
@@ -224,6 +246,17 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Evite escrever o PIN. O seu PIN continua disponível como alternativa."
     )
     private val sw = mapOf(
+        "All" to "Zote",
+        "Unread" to "Hazijasomwa",
+        "Money" to "Pesa",
+        "Messages" to "Ujumbe",
+        "Account" to "Akaunti",
+        "Mark all as read" to "Weka zote kama zimesomwa",
+        "Earlier" to "Za awali",
+        "Open chat" to "Fungua gumzo",
+        "View transactions" to "Tazama miamala",
+        "Open Agent desk" to "Fungua dawati la wakala",
+        "Open payment links" to "Fungua viungo vya malipo",
         "Message" to "Ujumbe",
         "Message not sent" to "Ujumbe haukutumwa",
         "Slide to cancel" to "Telezesha kughairi",
@@ -292,6 +325,17 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Ruka kuandika PIN. PIN yako inabaki kama njia mbadala."
     )
     private val rw = mapOf(
+        "All" to "Byose",
+        "Unread" to "Ibitarasomwa",
+        "Money" to "Amafaranga",
+        "Messages" to "Ubutumwa",
+        "Account" to "Konti",
+        "Mark all as read" to "Shyira byose ku byasomwe",
+        "Earlier" to "Mbere",
+        "Open chat" to "Fungura ikiganiro",
+        "View transactions" to "Reba ibikorwa",
+        "Open Agent desk" to "Fungura aho umukozi akorera",
+        "Open payment links" to "Fungura links zo kwishyura",
         "Message" to "Ubutumwa",
         "Message not sent" to "Ubutumwa ntibwoherejwe",
         "Slide to cancel" to "Kurura uhagarike",
@@ -360,6 +404,17 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Irinde kwandika PIN. PIN yawe iracyakoreshwa nk’ubundi buryo."
     )
     private val ha = mapOf(
+        "All" to "Duka",
+        "Unread" to "Ba a karanta ba",
+        "Money" to "Kuɗi",
+        "Messages" to "Saƙonni",
+        "Account" to "Asusu",
+        "Mark all as read" to "Sa duka a matsayin an karanta",
+        "Earlier" to "Na baya",
+        "Open chat" to "Buɗe hira",
+        "View transactions" to "Duba ma’amaloli",
+        "Open Agent desk" to "Buɗe teburin wakili",
+        "Open payment links" to "Buɗe hanyoyin biya",
         "Message" to "Saƙo",
         "Message not sent" to "Ba a aika saƙon ba",
         "Slide to cancel" to "Ja gefe don soke",
@@ -428,6 +483,17 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Ka guji rubuta PIN. PIN ɗinka na nan a matsayin madadin."
     )
     private val cs = mapOf(
+        "All" to "Vše",
+        "Unread" to "Nepřečtené",
+        "Money" to "Peníze",
+        "Messages" to "Zprávy",
+        "Account" to "Účet",
+        "Mark all as read" to "Označit vše jako přečtené",
+        "Earlier" to "Dříve",
+        "Open chat" to "Otevřít chat",
+        "View transactions" to "Zobrazit transakce",
+        "Open Agent desk" to "Otevřít panel agenta",
+        "Open payment links" to "Otevřít platební odkazy",
         "Message" to "Zpráva",
         "Message not sent" to "Zpráva nebyla odeslána",
         "Slide to cancel" to "Přejetím zrušíte",

@@ -127,7 +127,11 @@ private fun lookOf(type: String): Look = when {
     else -> Look(if (type == "account") MudaIcons.Info else MudaIcons.Notifications, Blue, "Notification", false)
 }
 
-private fun targetLabel(route: String): String = when (route) {
+fun targetLabel(route: String): String = when (route) {
+    "Friends" -> "Open chat"
+    "AgentDesk" -> "Open Agent desk"
+    "History" -> "View transactions"
+    "PayLinks" -> "Open payment links"
     "Withdraw" -> "Open withdrawals"
     "Send" -> "Open Send money"
     "Receive" -> "Open Receive money"
@@ -164,6 +168,7 @@ fun NotificationDetailScreen(nav: (String) -> Unit) {
     val receipt = remember(m) { ReceiptBuilder.fromMessage(m) }
     var showReceipt by remember(m) { mutableStateOf(false) }
     val target = m.route?.takeIf { it != "Notifications" && it != InboxMsg.ROUTE && it != "Share" }
+        ?: notificationRoute(m.type, m.title, m.body)
 
     // a small, calm entrance: the icon pops in, the rest fades up; good news also gives a light tap
     var shown by remember(m) { mutableStateOf(false) }

@@ -29,48 +29,6 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /* ------------------------------------------------------------------ notifications */
-@Composable
-fun NotificationsScreen(nav: (String) -> Unit) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        PageIntro("Notifications", "Account updates, reward notices and announcements.", MudaIcons.Notifications)
-        Remote(call = { Api.call("GET", "/notifications") }) { d, _ ->
-            val symbol = Session.user?.str("symbol") ?: ""
-            LaunchedEffect(Unit) {   // like the website: opening the list marks everything as read
-                if (d.int("unread") > 0) { Api.call("POST", "/notifications/read-all"); Session.unread = 0 }
-            }
-            val items = d.list("items")
-            if (items.isEmpty()) EmptyState("No notifications yet", MudaIcons.NotificationsNone)
-            items.forEach { n ->
-                val credit = n.str("type") == "credit"
-                val tone = if (credit) GreenDark else Blue
-                val open = {
-                    Ui.openMessage = InboxMsg(
-                        n.str("type"), n.str("title").ifEmpty { "MudaPay" }, n.str("message"),
-                        listOfNotNull(if (n.isNull("amount")) null else "Added to your balance: ${money(symbol, n.dbl("amount"))}"),
-                        n.str("created_at").take(16), null
-                    )
-                    nav(InboxMsg.ROUTE)
-                }
-                Row(Modifier.fillMaxWidth().card(RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).clickable { open() }.padding(14.dp), verticalAlignment = Alignment.Top) {
-                    Box(Modifier.size(42.dp).background(tone.copy(alpha = .12f), RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                        Icon(if (credit) MudaIcons.AddCircle else MudaIcons.Notifications, null, tint = tone, modifier = Modifier.size(22.dp))
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(n.str("title"), color = Dark, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f, fill = false))
-                            if (!n.bool("is_read")) { Spacer(Modifier.width(8.dp)); Pill("NEW", Green) }
-                        }
-                        Text(n.str("message"), color = Muted, fontSize = 12.sp, lineHeight = 17.sp, maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                        Text(n.str("created_at").take(16), color = Slate, fontSize = 10.sp, modifier = Modifier.padding(top = 4.dp))
-                    }
-                    if (!n.isNull("amount")) Text(L("+") + money(symbol, n.dbl("amount")), color = GreenDark, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                }
-            }
-        }
-    }
-}
-
 /* ------------------------------------------------------------------ settings */
 /** Back inside Settings: devices and limits return to Security, every other page to the Settings list. */
 fun settingsBack() { Ui.settingsPage = if (Ui.settingsPage == "devices" || Ui.settingsPage == "limits") "security" else null }
