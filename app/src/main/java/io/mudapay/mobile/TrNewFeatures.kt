@@ -3,6 +3,13 @@ package io.mudapay.mobile
 /** Translations for rate alerts and fingerprint approval (fr, pt, sw, rw, ha, cs). English is the key. */
 object NewFeatureText {
     private val fr = mapOf(
+        "At least 3 characters" to "Au moins 3 caractères",
+        "Start with a letter" to "Commencez par une lettre",
+        "Checking…" to "Vérification…",
+        "Available" to "Disponible",
+        "Already taken" to "Déjà pris",
+        "This name is not allowed" to "Ce nom n’est pas autorisé",
+        "Could not check. You can still continue." to "Vérification impossible. Vous pouvez continuer.",
         "Who joined with your link and who qualified for a reward." to "Qui a rejoint avec votre lien et qui donne droit à une récompense.",
         "%1 of %2 friends qualified" to "%1 amis qualifiés sur %2",
         "You get %1 per friend once %2 friends qualify." to "Vous recevez %1 par ami dès que %2 amis sont qualifiés.",
@@ -143,6 +150,13 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Évitez de saisir votre PIN. Votre PIN reste disponible en secours."
     )
     private val pt = mapOf(
+        "At least 3 characters" to "Pelo menos 3 caracteres",
+        "Start with a letter" to "Comece com uma letra",
+        "Checking…" to "A verificar…",
+        "Available" to "Disponível",
+        "Already taken" to "Já está em uso",
+        "This name is not allowed" to "Este nome não é permitido",
+        "Could not check. You can still continue." to "Não foi possível verificar. Pode continuar.",
         "Who joined with your link and who qualified for a reward." to "Quem aderiu com o seu link e quem se qualificou para uma recompensa.",
         "%1 of %2 friends qualified" to "%1 de %2 amigos qualificados",
         "You get %1 per friend once %2 friends qualify." to "Recebe %1 por amigo quando %2 amigos se qualificarem.",
@@ -198,6 +212,13 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Evite escrever o PIN. O seu PIN continua disponível como alternativa."
     )
     private val sw = mapOf(
+        "At least 3 characters" to "Angalau herufi 3",
+        "Start with a letter" to "Anza na herufi",
+        "Checking…" to "Inakagua…",
+        "Available" to "Linapatikana",
+        "Already taken" to "Limeshachukuliwa",
+        "This name is not allowed" to "Jina hili haliruhusiwi",
+        "Could not check. You can still continue." to "Haikuweza kukagua. Bado unaweza kuendelea.",
         "Who joined with your link and who qualified for a reward." to "Nani alijiunga kwa kiungo chako na nani amestahili zawadi.",
         "%1 of %2 friends qualified" to "Marafiki %1 kati ya %2 wamestahili",
         "You get %1 per friend once %2 friends qualify." to "Unapata %1 kwa kila rafiki pindi marafiki %2 watakapostahili.",
@@ -253,6 +274,13 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Ruka kuandika PIN. PIN yako inabaki kama njia mbadala."
     )
     private val rw = mapOf(
+        "At least 3 characters" to "Nibura inyuguti 3",
+        "Start with a letter" to "Tangirira ku nyuguti",
+        "Checking…" to "Turimo kugenzura…",
+        "Available" to "Rirahari",
+        "Already taken" to "Ryarafashwe",
+        "This name is not allowed" to "Iri zina ntiryemewe",
+        "Could not check. You can still continue." to "Kugenzura byanze. Ushobora gukomeza.",
         "Who joined with your link and who qualified for a reward." to "Abinjiye bakoresheje umurongo wawe n’abujuje ibisabwa ngo ubone igihembo.",
         "%1 of %2 friends qualified" to "Inshuti %1 kuri %2 zujuje ibisabwa",
         "You get %1 per friend once %2 friends qualify." to "Ubona %1 kuri buri nshuti iyo inshuti %2 zujuje ibisabwa.",
@@ -308,6 +336,13 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Irinde kwandika PIN. PIN yawe iracyakoreshwa nk’ubundi buryo."
     )
     private val ha = mapOf(
+        "At least 3 characters" to "Aƙalla haruffa 3",
+        "Start with a letter" to "Fara da harafi",
+        "Checking…" to "Ana dubawa…",
+        "Available" to "Akwai shi",
+        "Already taken" to "An riga an ɗauka",
+        "This name is not allowed" to "Ba a yarda da wannan sunan ba",
+        "Could not check. You can still continue." to "Ba a iya dubawa ba. Za ka iya ci gaba.",
         "Who joined with your link and who qualified for a reward." to "Wanda ya shiga ta hanyar haɗinka da wanda ya cancanci lada.",
         "%1 of %2 friends qualified" to "Abokai %1 cikin %2 sun cancanta",
         "You get %1 per friend once %2 friends qualify." to "Kana samun %1 kan kowane aboki idan abokai %2 sun cancanta.",
@@ -363,6 +398,13 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Ka guji rubuta PIN. PIN ɗinka na nan a matsayin madadin."
     )
     private val cs = mapOf(
+        "At least 3 characters" to "Alespoň 3 znaky",
+        "Start with a letter" to "Začněte písmenem",
+        "Checking…" to "Kontrola…",
+        "Available" to "Dostupné",
+        "Already taken" to "Už je obsazené",
+        "This name is not allowed" to "Toto jméno není povoleno",
+        "Could not check. You can still continue." to "Nelze ověřit. Můžete pokračovat.",
         "Who joined with your link and who qualified for a reward." to "Kdo se přidal přes váš odkaz a kdo splnil podmínky odměny.",
         "%1 of %2 friends qualified" to "Podmínky splnilo %1 z %2 přátel",
         "You get %1 per friend once %2 friends qualify." to "Za každého přítele dostanete %1, jakmile podmínky splní %2 přátel.",

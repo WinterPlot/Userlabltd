@@ -73,10 +73,15 @@ fun ProfileSetupGate(content: @Composable () -> Unit) {
                     }, Modifier.fillMaxWidth(), enabled = !busy && date.selectedDateMillis != null) { Text("Continue") }
                 }
                 2 -> {
+                    val state = rememberNameState(name)
                     Text("Choose a username", style = MaterialTheme.typography.headlineMedium)
                     Text("Friends find you with it. 3 to 20 letters, numbers or _.")
-                    OutlinedTextField(name, { name = it.lowercase().filter { c -> c.isLetterOrDigit() || c == '_' }.take(20) }, Modifier.fillMaxWidth(), prefix = { Text("@") }, singleLine = true)
-                    Button({ post("/friends/username", JSONObject().put("username", name), 3) }, Modifier.fillMaxWidth(), enabled = !busy && name.length >= 3) { Text("Continue") }
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { NameBadge(name, state) }
+                    OutlinedTextField(name, { name = it.lowercase().filter { c -> c in 'a'..'z' || c in '0'..'9' || c == '_' }.take(20); error = "" }, Modifier.fillMaxWidth(),
+                        prefix = { Text("@") }, singleLine = true, isError = state == NameState.TAKEN || state == NameState.BLOCKED || state == NameState.LETTER,
+                        supportingText = { NameStatus(state) })
+                    Button({ post("/friends/username", JSONObject().put("username", name), 3) }, Modifier.fillMaxWidth(),
+                        enabled = !busy && (state == NameState.FREE || state == NameState.UNKNOWN)) { Text("Continue") }
                 }
                 3 -> {
                     Text("Add a profile picture", style = MaterialTheme.typography.headlineMedium)
