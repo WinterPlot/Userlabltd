@@ -215,7 +215,7 @@ private fun MyFriends(start: JSONObject?, onStarted: () -> Unit) {
     LaunchedEffect(chat, tick) {
         do {
             val c = chat
-            val r = Api.call("GET", if (c == null) "/friends" else "/friends/${c.optInt("id")}/voice")
+            val r = Api.call("GET", if (c == null) "/friends" else "/friends/${c.optInt("id")}/voice", query = if (c == null) emptyMap() else mapOf("text" to "1"))
             if (r.ok) { if (c == null) data = r.data else messages = r.data.list("items") }
             delay(8000)
         } while (true)
@@ -248,6 +248,7 @@ private fun MyFriends(start: JSONObject?, onStarted: () -> Unit) {
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), reverseLayout = true) {
                 items(messages.asReversed(), key = { "${it.optString("kind")}-${it.optInt("id")}" }) { m ->
                     if (m.optString("kind") == "rose") RoseGiftCard(c.optInt("id"), m) { note = it; tick++ }
+                    else if (m.optString("kind") == "text") TextBubble(m.optString("text"), m.optBoolean("mine"), m.optString("created_at"))
                     else VoiceNoteBubble(
                         m.optString("url"), m.optInt("duration_ms"), m.optBoolean("mine"), m.optString("created_at"),
                         if (m.optBoolean("mine")) "You" else "@${c.optString("username")}"
@@ -259,7 +260,14 @@ private fun MyFriends(start: JSONObject?, onStarted: () -> Unit) {
                 SendGiftButton(false, c.optInt("id"), c.optString("username"), enabled = !busy) { note = it; tick++ }
                 SendGiftButton(true, c.optInt("id"), c.optString("username"), enabled = !busy) { note = it; tick++ }
             }
-            VoiceComposer(enabled = !busy, busy = busy, onRecorded = { file, ms ->
+            VoiceComposer(enabled = !busy, busy = busy, onText = { text, clear ->
+                scope.launch {
+                    busy = true
+                    val r = Api.call("POST", "/friends/${c.optInt("id")}/text", JSONObject().put("text", text))
+                    if (r.ok) { clear(); note = "" } else note = L("Message not sent")
+                    busy = false; tick++
+                }
+            }, onRecorded = { file, ms ->
                 scope.launch {
                     busy = true
                     val bytes = withContext(Dispatchers.IO) { file.readBytes().also { file.delete() } }
@@ -360,5 +368,20 @@ private fun SendGiftButton(box: Boolean, friendId: Int, friendName: String, enab
             },
             dismissButton = { TextButton({ if (!busy) open = false }) { Text("Cancel") } }
         )
+    }
+}
+
+@Composable
+private fun TextBubble(text: String, mine: Boolean, createdAt: String) {
+    Box(Modifier.fillMaxWidth().padding(vertical = 3.dp), contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
+        Surface(
+            color = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp), modifier = Modifier.widthIn(max = 280.dp)
+        ) {
+            Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
+                androidx.compose.foundation.text.selection.SelectionContainer { androidx.compose.material3.Text(text) }
+                Text(createdAt.drop(11).take(5), style = MaterialTheme.typography.labelSmall, modifier = Modifier.align(Alignment.End))
+            }
+        }
     }
 }

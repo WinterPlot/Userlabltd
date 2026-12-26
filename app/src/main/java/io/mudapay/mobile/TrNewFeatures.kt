@@ -3,6 +3,8 @@ package io.mudapay.mobile
 /** Translations for rate alerts and fingerprint approval (fr, pt, sw, rw, ha, cs). English is the key. */
 object NewFeatureText {
     private val fr = mapOf(
+        "Message" to "Message",
+        "Message not sent" to "Message non envoyé",
         "Slide to cancel" to "Glissez pour annuler",
         "Hold to record, slide up to lock" to "Maintenez pour enregistrer, glissez vers le haut pour verrouiller",
         "Download failed" to "Échec du téléchargement",
@@ -154,6 +156,8 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Évitez de saisir votre PIN. Votre PIN reste disponible en secours."
     )
     private val pt = mapOf(
+        "Message" to "Mensagem",
+        "Message not sent" to "Mensagem não enviada",
         "Slide to cancel" to "Deslize para cancelar",
         "Hold to record, slide up to lock" to "Segure para gravar, deslize para cima para bloquear",
         "Download failed" to "Falha ao transferir",
@@ -220,6 +224,8 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Evite escrever o PIN. O seu PIN continua disponível como alternativa."
     )
     private val sw = mapOf(
+        "Message" to "Ujumbe",
+        "Message not sent" to "Ujumbe haukutumwa",
         "Slide to cancel" to "Telezesha kughairi",
         "Hold to record, slide up to lock" to "Shikilia kurekodi, telezesha juu kufunga",
         "Download failed" to "Upakuaji umeshindwa",
@@ -286,6 +292,8 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Ruka kuandika PIN. PIN yako inabaki kama njia mbadala."
     )
     private val rw = mapOf(
+        "Message" to "Ubutumwa",
+        "Message not sent" to "Ubutumwa ntibwoherejwe",
         "Slide to cancel" to "Kurura uhagarike",
         "Hold to record, slide up to lock" to "Fata ufate amajwi, kurura hejuru ufunge",
         "Download failed" to "Gukurura byanze",
@@ -352,6 +360,8 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Irinde kwandika PIN. PIN yawe iracyakoreshwa nk’ubundi buryo."
     )
     private val ha = mapOf(
+        "Message" to "Saƙo",
+        "Message not sent" to "Ba a aika saƙon ba",
         "Slide to cancel" to "Ja gefe don soke",
         "Hold to record, slide up to lock" to "Riƙe don naɗa, ja sama don kullewa",
         "Download failed" to "Saukewa ta gaza",
@@ -418,6 +428,8 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Ka guji rubuta PIN. PIN ɗinka na nan a matsayin madadin."
     )
     private val cs = mapOf(
+        "Message" to "Zpráva",
+        "Message not sent" to "Zpráva nebyla odeslána",
         "Slide to cancel" to "Přejetím zrušíte",
         "Hold to record, slide up to lock" to "Podržte pro nahrávání, přejetím nahoru uzamknete",
         "Download failed" to "Stažení se nezdařilo",

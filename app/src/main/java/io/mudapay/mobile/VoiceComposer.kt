@@ -37,7 +37,8 @@ import java.io.File
  * Slide up to lock (then delete / pause / send), slide left to cancel.
  */
 @Composable
-fun VoiceComposer(enabled: Boolean, busy: Boolean, onRecorded: (File, Int) -> Unit) {
+fun VoiceComposer(enabled: Boolean, busy: Boolean, onText: (String, () -> Unit) -> Unit, onRecorded: (File, Int) -> Unit) {
+    var draft by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     val ctx = LocalContext.current
     val view = LocalView.current
     var recorder by remember { mutableStateOf<MediaRecorder?>(null) }
@@ -153,10 +154,18 @@ fun VoiceComposer(enabled: Boolean, busy: Boolean, onRecorded: (File, Int) -> Un
     }
 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(
-            if (recording) formatVoiceDuration(elapsed) + "   ‹ " + L("Slide to cancel") else L("Hold to record, slide up to lock"),
-            Modifier.weight(1f).padding(bottom = 16.dp), color = if (recording) Danger else Muted
-        )
+        if (recording) {
+            Text(formatVoiceDuration(elapsed) + "   ‹ " + L("Slide to cancel"), Modifier.weight(1f).padding(bottom = 16.dp), color = Danger)
+        } else {
+            OutlinedTextField(draft, { draft = it.take(1000) }, Modifier.weight(1f), placeholder = { Text(L("Message")) }, maxLines = 4, shape = RoundedCornerShape(28.dp))
+        }
+        if (!recording && draft.isNotBlank()) {
+            Box(
+                Modifier.size(56.dp).clip(CircleShape).background(if (canRecord) Green else Green.copy(alpha = 0.4f))
+                    .clickable(enabled = canRecord) { val sent = draft; onText(sent.trim()) { if (draft == sent) draft = "" } },
+                contentAlignment = Alignment.Center
+            ) { Icon(MudaIcons.Send, L("Send"), tint = Color.White) }
+        } else
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (recording) {
                 Icon(MudaIcons.Lock, null, tint = Muted)
