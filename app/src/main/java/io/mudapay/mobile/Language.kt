@@ -6,16 +6,31 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 object AppLanguage {
+    private val supported = setOf("en", "fr", "cs", "ha", "pt", "sw", "rw")
     private var appContext: Context? = null
     var current by mutableStateOf("en")
         private set
+    /** True while the member has not picked a language: the app follows the phone. */
+    var automatic by mutableStateOf(true)
+        private set
+    private fun prefs() = appContext?.getSharedPreferences("mudapay_language", Context.MODE_PRIVATE)
+    @Suppress("DEPRECATION")
+    private fun phoneLanguage(): String = android.content.res.Resources.getSystem().configuration.locale.language.takeIf { it in supported } ?: "en"
     fun init(context: Context) {
         appContext = context.applicationContext
-        current = (appContext!!.getSharedPreferences("mudapay_language", Context.MODE_PRIVATE).getString("language", "en") ?: "en").takeIf { it in setOf("en", "fr", "cs", "ha", "pt", "sw", "rw") } ?: "en"
+        refresh()
     }
-    fun set(language: String) {
-        current = language.takeIf { it in setOf("en", "fr", "cs", "ha", "pt", "sw", "rw") } ?: "en"
-        appContext?.getSharedPreferences("mudapay_language", Context.MODE_PRIVATE)?.edit()?.putString("language", current)?.apply()
+    /** Call again when the phone's language changes. */
+    fun refresh() {
+        val chosen = prefs()?.getString("language", null)?.takeIf { it in supported }
+        automatic = chosen == null
+        current = chosen ?: phoneLanguage()
+    }
+    /** null = follow the phone. */
+    fun set(language: String?) {
+        val e = prefs()?.edit()
+        if (language != null && language in supported) e?.putString("language", language)?.apply() else e?.remove("language")?.apply()
+        refresh()
     }
 }
 private val frenchText = mapOf(

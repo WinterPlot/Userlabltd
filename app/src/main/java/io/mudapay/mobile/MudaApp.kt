@@ -3,6 +3,11 @@ package io.mudapay.mobile
 import android.app.Application
 
 class MudaApp : Application() {
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        AppLanguage.refresh()
+    }
+
     override fun onCreate() {
         super.onCreate()
         Config.init(this)   // which server address to use

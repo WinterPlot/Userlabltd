@@ -37,7 +37,7 @@ object MudaTheme {
     const val DEFAULT_ACCENT = 0xFF0B8F6AL
     val ACCENTS = listOf(0xFF0B8F6AL, 0xFF2563EBL, 0xFF7C3AEDL, 0xFFEA580CL, 0xFFE11D48L, 0xFF0891B2L)
 
-    var mode by mutableStateOf(ThemeMode.Dark)
+    var mode by mutableStateOf(ThemeMode.System)
     var pureBlack by mutableStateOf(false)
     var accent by mutableStateOf(DEFAULT_ACCENT)
     var systemDark by mutableStateOf(false)   // the phone's own setting, refreshed by MudaPayApp
@@ -62,7 +62,7 @@ object MudaTheme {
         loaded = true
         syncSystem(ctx)
         val p = prefs(ctx)
-        mode = try { ThemeMode.valueOf(p.getString("theme_mode", "Dark") ?: "Dark") } catch (_: Exception) { ThemeMode.Dark }
+        mode = try { ThemeMode.valueOf(p.getString("theme_mode", "System") ?: "System") } catch (_: Exception) { ThemeMode.System }
         pureBlack = p.getBoolean("theme_black", false)
         val a = p.getLong("theme_accent", DEFAULT_ACCENT)
         accent = if (a in ACCENTS) a else DEFAULT_ACCENT
@@ -70,7 +70,7 @@ object MudaTheme {
     fun setMode(ctx: Context, m: ThemeMode) { mode = m; prefs(ctx).edit().putString("theme_mode", m.name).apply(); WidgetSync.refresh(ctx) }
     fun setBlack(ctx: Context, v: Boolean) { pureBlack = v; prefs(ctx).edit().putBoolean("theme_black", v).apply(); WidgetSync.refresh(ctx) }
     fun setAccent(ctx: Context, c: Long) { accent = c; prefs(ctx).edit().putLong("theme_accent", c).apply(); WidgetSync.refresh(ctx) }
-    fun reset(ctx: Context) { setMode(ctx, ThemeMode.Dark); setBlack(ctx, false); setAccent(ctx, DEFAULT_ACCENT) }
+    fun reset(ctx: Context) { setMode(ctx, ThemeMode.System); setBlack(ctx, false); setAccent(ctx, DEFAULT_ACCENT) }
 
     private fun c(light: Long, dark: Long, black: Long = dark): Color =
         Color(if (!this.dark) light else if (pureBlack) black else dark)

@@ -186,10 +186,11 @@ fun AppLanguageSettings() {
         Text(L("Language"), color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp)
         Text(L("Choose the language used throughout the app."), color = Muted, fontSize = 12.sp)
         val choices = listOf("en" to "English", "fr" to "Français", "cs" to "Čeština", "ha" to "Hausa", "pt" to "Português", "sw" to "Kiswahili", "rw" to "Kinyarwanda")
+        FilterChip(selected = AppLanguage.automatic, onClick = { AppLanguage.set(null) }, label = { Text(L("Automatic")) }, colors = mudaChipColors(), border = null, shape = RoundedCornerShape(50))
         choices.chunked(3).forEach { group ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 group.forEach { (code, name) ->
-                    FilterChip(selected = AppLanguage.current == code, onClick = { AppLanguage.set(code) }, label = { Text(name) }, colors = mudaChipColors(), border = null, shape = RoundedCornerShape(50))
+                    FilterChip(selected = !AppLanguage.automatic && AppLanguage.current == code, onClick = { AppLanguage.set(code) }, label = { Text(name) }, colors = mudaChipColors(), border = null, shape = RoundedCornerShape(50))
                 }
             }
         }
