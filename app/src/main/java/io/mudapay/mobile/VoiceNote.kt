@@ -96,6 +96,41 @@ fun VoiceNoteBubble(
     var error by remember(audioUrl) { mutableStateOf(false) }
     val player = remember(audioUrl) { MediaPlayer() }
 
+    // Saved copy in the app's private storage, so the message plays without a connection.
+    val offline = remember(audioUrl) {
+        val id = java.security.MessageDigest.getInstance("SHA-256").digest(audioUrl.toByteArray()).joinToString("") { "%02x".format(it) }
+        File(File(ctx.filesDir, "voice_offline"), "$id.m4a")
+    }
+    var saved by remember(audioUrl) { mutableStateOf(offline.exists()) }
+    var saving by remember(audioUrl) { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    fun download() {
+        if (saving || saved) return
+        saving = true
+        scope.launch {
+            saved = withContext(Dispatchers.IO) {
+                val part = File(offline.path + ".part")
+                try {
+                    offline.parentFile?.mkdirs()
+                    val c = java.net.URL(audioUrl).openConnection() as java.net.HttpURLConnection
+                    c.connectTimeout = 15000
+                    c.readTimeout = 30000
+                    try {
+                        check(c.responseCode == 200)
+                        c.inputStream.use { input -> part.outputStream().use { input.copyTo(it) } }
+                    } finally { c.disconnect() }
+                    part.renameTo(offline)
+                } catch (e: Exception) {
+                    part.delete()
+                    false
+                }
+            }
+            saving = false
+            if (!saved) Ui.notify(L("Voice note"), L("Download failed"))
+        }
+    }
+
     DisposableEffect(audioUrl) {
         onDispose {
             try { player.stop() } catch (_: Exception) {}
@@ -129,7 +164,7 @@ fun VoiceNoteBubble(
         error = false
         try {
             player.reset()
-            player.setDataSource(audioUrl)
+            player.setDataSource(if (saved) offline.absolutePath else audioUrl)
             player.setOnPreparedListener {
                 loading = false
                 it.start()
@@ -211,6 +246,11 @@ fun VoiceNoteBubble(
                         Text(createdAt.takeLast(5).ifEmpty { createdAt.take(16) }, color = textColor.copy(alpha = 0.65f), fontSize = 11.sp)
                     }
                 }
+            }
+            Spacer(Modifier.width(8.dp))
+            Box(Modifier.size(32.dp).clip(CircleShape).background(playBg).clickable { download() }, contentAlignment = Alignment.Center) {
+                if (saving) CircularProgressIndicator(Modifier.size(16.dp), color = playIcon, strokeWidth = 2.dp)
+                else Icon(if (saved) MudaIcons.Check else MudaIcons.Download, L(if (saved) "Saved" else "Download"), tint = playIcon, modifier = Modifier.size(18.dp))
             }
         }
     }

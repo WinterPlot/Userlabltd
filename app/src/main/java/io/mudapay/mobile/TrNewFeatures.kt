@@ -3,6 +3,10 @@ package io.mudapay.mobile
 /** Translations for rate alerts and fingerprint approval (fr, pt, sw, rw, ha, cs). English is the key. */
 object NewFeatureText {
     private val fr = mapOf(
+        "Slide to cancel" to "Glissez pour annuler",
+        "Hold to record, slide up to lock" to "Maintenez pour enregistrer, glissez vers le haut pour verrouiller",
+        "Download failed" to "Échec du téléchargement",
+        "Resume" to "Reprendre",
         "At least 3 characters" to "Au moins 3 caractères",
         "Start with a letter" to "Commencez par une lettre",
         "Checking…" to "Vérification…",
@@ -150,6 +154,10 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Évitez de saisir votre PIN. Votre PIN reste disponible en secours."
     )
     private val pt = mapOf(
+        "Slide to cancel" to "Deslize para cancelar",
+        "Hold to record, slide up to lock" to "Segure para gravar, deslize para cima para bloquear",
+        "Download failed" to "Falha ao transferir",
+        "Resume" to "Retomar",
         "At least 3 characters" to "Pelo menos 3 caracteres",
         "Start with a letter" to "Comece com uma letra",
         "Checking…" to "A verificar…",
@@ -212,6 +220,10 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Evite escrever o PIN. O seu PIN continua disponível como alternativa."
     )
     private val sw = mapOf(
+        "Slide to cancel" to "Telezesha kughairi",
+        "Hold to record, slide up to lock" to "Shikilia kurekodi, telezesha juu kufunga",
+        "Download failed" to "Upakuaji umeshindwa",
+        "Resume" to "Endelea",
         "At least 3 characters" to "Angalau herufi 3",
         "Start with a letter" to "Anza na herufi",
         "Checking…" to "Inakagua…",
@@ -274,6 +286,10 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Ruka kuandika PIN. PIN yako inabaki kama njia mbadala."
     )
     private val rw = mapOf(
+        "Slide to cancel" to "Kurura uhagarike",
+        "Hold to record, slide up to lock" to "Fata ufate amajwi, kurura hejuru ufunge",
+        "Download failed" to "Gukurura byanze",
+        "Resume" to "Komeza",
         "At least 3 characters" to "Nibura inyuguti 3",
         "Start with a letter" to "Tangirira ku nyuguti",
         "Checking…" to "Turimo kugenzura…",
@@ -336,6 +352,10 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Irinde kwandika PIN. PIN yawe iracyakoreshwa nk’ubundi buryo."
     )
     private val ha = mapOf(
+        "Slide to cancel" to "Ja gefe don soke",
+        "Hold to record, slide up to lock" to "Riƙe don naɗa, ja sama don kullewa",
+        "Download failed" to "Saukewa ta gaza",
+        "Resume" to "Ci gaba",
         "At least 3 characters" to "Aƙalla haruffa 3",
         "Start with a letter" to "Fara da harafi",
         "Checking…" to "Ana dubawa…",
@@ -398,6 +418,10 @@ object NewFeatureText {
         "Skip typing your PIN. Your PIN stays as backup." to "Ka guji rubuta PIN. PIN ɗinka na nan a matsayin madadin."
     )
     private val cs = mapOf(
+        "Slide to cancel" to "Přejetím zrušíte",
+        "Hold to record, slide up to lock" to "Podržte pro nahrávání, přejetím nahoru uzamknete",
+        "Download failed" to "Stažení se nezdařilo",
+        "Resume" to "Pokračovat",
         "At least 3 characters" to "Alespoň 3 znaky",
         "Start with a letter" to "Začněte písmenem",
         "Checking…" to "Kontrola…",

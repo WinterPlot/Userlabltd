@@ -259,7 +259,7 @@ private fun MyFriends(start: JSONObject?, onStarted: () -> Unit) {
                 SendGiftButton(false, c.optInt("id"), c.optString("username"), enabled = !busy) { note = it; tick++ }
                 SendGiftButton(true, c.optInt("id"), c.optString("username"), enabled = !busy) { note = it; tick++ }
             }
-            VoiceNoteRecorderButton(enabled = !busy, busy = busy, onRecorded = { file, ms ->
+            VoiceComposer(enabled = !busy, busy = busy, onRecorded = { file, ms ->
                 scope.launch {
                     busy = true
                     val bytes = withContext(Dispatchers.IO) { file.readBytes().also { file.delete() } }

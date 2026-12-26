@@ -3,7 +3,7 @@
 > **AI assistants and new developers: read `AI_HANDOFF.md` first.** It says where the project stands and how to continue.
 
 Native Android wallet app (Kotlin + Jetpack Compose) for members in 34 African countries.
-Package `io.mudapay.mobile` · version **3.28.0** (versionCode 53) · minSdk 23 · targetSdk 35.
+Package `io.mudapay.mobile` · version **3.29.0** (versionCode 54) · minSdk 23 · targetSdk 35.
 
 The app talks only to the MudaPay server over HTTPS (`<site>/api/v1`). Every money rule (balances, fees, limits,
 rewards, rates) is decided by the server; the app displays what the server returns. Server docs live in the server
