@@ -1,5 +1,6 @@
 package io.mudapay.mobile
 
+import androidx.compose.foundation.background
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -113,9 +114,7 @@ fun FriendsScreen() {
     var open by remember { mutableStateOf<JSONObject?>(null) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
-        TabRow(tab) {
-            listOf("Friends", "People").forEachIndexed { i, t -> Tab(tab == i, { tab = i }, text = { Text(t) }) }
-        }
+        PillTabs(listOf("Friends", "People"), tab) { tab = it }
         if (tab == 0) MyFriends(open) { open = null }
         else PeopleDirectory { open = it; tab = 0 }
     }
@@ -171,9 +170,9 @@ private fun PeopleDirectory(openChat: (JSONObject) -> Unit) {
             val id = p.optInt("id")
             val n = p.optString("username")
             val state = sent[id] ?: p.optString("state")
-            Card {
-                Column(Modifier.fillMaxWidth().padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MemberAvatar(n, size = 96.dp, url = p.optString("photo").takeIf { it.startsWith("http") })
+            Card(shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp)) {
+                Column(Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Green.copy(alpha = 0.22f), androidx.compose.ui.graphics.Color.Transparent))).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RingAvatar(n, p.optString("photo"), 90)
                     Text("@$n", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (state == "friend") Button({ openChat(p) }, Modifier.fillMaxWidth()) { Text("Chat") }
                     else Button({
@@ -240,19 +239,32 @@ private fun MyFriends(start: JSONObject?, onStarted: () -> Unit) {
                 found.forEach { p -> PersonRow(p, "Add") { add(p) } }
                 data.list("requests").let { req ->
                     if (req.isNotEmpty()) Text("Friend requests", style = MaterialTheme.typography.titleMedium)
-                    req.forEach { p -> PersonRow(p, "Accept") { add(p) } }
+                    req.forEach { p -> FriendRow(p, "Accept") { add(p) } }
                 }
                 Text("Your friends", style = MaterialTheme.typography.titleMedium)
-                data.list("friends").forEach { p -> PersonRow(p, if (p.optInt("unread") > 0) "● ${p.optInt("unread")}" else "Chat") { messages = emptyList(); chat = p } }
+                data.list("friends").forEach { p -> FriendRow(p, "Chat") { messages = emptyList(); chat = p } }
             }
         } else {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                TextButton({ chat = null }) { Text("‹ @${c.optString("username")}") }
+            ChatHeader(c.optString("username"), c.optString("photo"), { chat = null }) {
                 ChatMenu(c.optInt("id"), c.optString("username"), onBlocked = { chat = null; tick++ }) { note = it }
             }
             selected?.let { m -> MessageActions(c.optInt("id"), m, { selected = null }) { note = it; tick++ } }
-            LazyColumn(Modifier.weight(1f).fillMaxWidth(), reverseLayout = true) {
-                items(messages.asReversed(), key = { "${it.optString("kind")}-${it.optInt("id")}" }) { m ->
+            Box(Modifier.weight(1f).fillMaxWidth().chatWallpaper(Muted)) {
+            if (messages.isEmpty()) SayHello(c.optString("username"), !busy) { hello ->
+                scope.launch {
+                    busy = true
+                    val r = Api.call("POST", "/friends/${c.optInt("id")}/text", JSONObject().put("text", hello))
+                    if (!r.ok) note = L("Message not sent")
+                    busy = false; tick++
+                }
+            }
+            val shown = messages.asReversed()
+            LazyColumn(Modifier.fillMaxSize(), reverseLayout = true) {
+                items(shown.size, key = { "${shown[it].optString("kind")}-${shown[it].optInt("id")}" }) { i ->
+                    val m = shown[i]
+                    val day = m.optString("created_at").take(10)
+                    Column {
+                    if (i == shown.lastIndex || shown[i + 1].optString("created_at").take(10) != day) DayChip(day)
                     if (m.optString("kind") == "rose") RoseGiftCard(c.optInt("id"), m) { note = it; tick++ }
                     else if (m.optString("kind") == "text") TextBubble(m.optString("text"), m.optBoolean("mine"), m.optString("created_at"), m.optBoolean("read")) { selected = m }
                     else VoiceNoteBubble(
@@ -260,7 +272,9 @@ private fun MyFriends(start: JSONObject?, onStarted: () -> Unit) {
                         if (m.optBoolean("mine")) "You" else "@${c.optString("username")}",
                         read = m.optBoolean("read"), onLongPress = { selected = m }
                     )
+                    }
                 }
+            }
             }
             if (note.isNotEmpty()) Text(note)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {

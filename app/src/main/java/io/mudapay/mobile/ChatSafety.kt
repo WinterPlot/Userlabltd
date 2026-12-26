@@ -1,6 +1,7 @@
 package io.mudapay.mobile
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,16 +20,17 @@ import org.json.JSONObject
 @Composable
 fun TextBubble(text: String, mine: Boolean, createdAt: String, read: Boolean, onLongPress: () -> Unit) {
     Box(Modifier.fillMaxWidth().padding(vertical = 3.dp), contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
-        Surface(
-            color = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-            shape = RoundedCornerShape(18.dp),
-            modifier = Modifier.widthIn(max = 280.dp).clip(RoundedCornerShape(18.dp)).combinedClickable(onClick = {}, onLongClick = onLongPress)
+        val shape = if (mine) RoundedCornerShape(22.dp, 22.dp, 6.dp, 22.dp) else RoundedCornerShape(22.dp, 22.dp, 22.dp, 6.dp)
+        val fill = if (mine) androidx.compose.ui.graphics.Brush.linearGradient(listOf(androidx.compose.ui.graphics.Color(0xFF15803D), androidx.compose.ui.graphics.Color(0xFF0E7490)))
+        else androidx.compose.ui.graphics.SolidColor(Soft)
+        val ink = if (mine) androidx.compose.ui.graphics.Color.White else Ink
+        Column(
+            Modifier.widthIn(max = 290.dp).clip(shape).background(fill).combinedClickable(onClick = {}, onLongClick = onLongPress)
+                .padding(horizontal = 15.dp, vertical = 9.dp)
         ) {
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
-                androidx.compose.material3.Text(text)
-                Text(createdAt.drop(11).take(5) + if (mine) (if (read) "  ✓✓" else "  ✓") else "",
-                    style = MaterialTheme.typography.labelSmall, modifier = Modifier.align(Alignment.End))
-            }
+            androidx.compose.material3.Text(text, color = ink)
+            Text(createdAt.drop(11).take(5) + if (mine) (if (read) "  ✓✓" else "  ✓") else "",
+                color = ink.copy(alpha = 0.7f), style = MaterialTheme.typography.labelSmall, modifier = Modifier.align(Alignment.End))
         }
     }
 }
