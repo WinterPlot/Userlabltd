@@ -54,15 +54,15 @@ fun rememberNameState(name: String): NameState {
     return local ?: if (checked.first == name) checked.second else NameState.CHECKING
 }
 
-private val Green = Color(0xFF22C55E)
-private val Red = Color(0xFFEF4444)
+private val NameOk = Color(0xFF22C55E)
+private val NameBad = Color(0xFFEF4444)
 
 /** Animated badge: breathing ring, spinning comet while checking, drawn tick with sparks, or a shaking cross. */
 @Composable
 fun NameBadge(name: String, state: NameState) {
     val main = MaterialTheme.colorScheme.primary
     val bad = state == NameState.TAKEN || state == NameState.BLOCKED
-    val color by animateColorAsState(if (state == NameState.FREE) Green else if (bad) Red else main, tween(350), label = "color")
+    val color by animateColorAsState(if (state == NameState.FREE) NameOk else if (bad) NameBad else main, tween(350), label = "color")
     val loop = rememberInfiniteTransition(label = "loop")
     val spin by loop.animateFloat(0f, 360f, infiniteRepeatable(tween(900, easing = LinearEasing)), label = "spin")
     val breathe by loop.animateFloat(0.92f, 1f, infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "breathe")
@@ -98,7 +98,7 @@ fun NameBadge(name: String, state: NameState) {
                     val a = i * PI.toFloat() / 6f
                     val d = r * (1.1f + 0.75f * burst.value)
                     drawCircle(
-                        (if (i % 2 == 0) Green else main).copy(alpha = 1f - burst.value),
+                        (if (i % 2 == 0) NameOk else main).copy(alpha = 1f - burst.value),
                         4.dp.toPx() * (1f - burst.value * 0.6f),
                         Offset(center.x + cos(a) * d, center.y + sin(a) * d)
                     )
@@ -108,7 +108,7 @@ fun NameBadge(name: String, state: NameState) {
             if (state == NameState.FREE || bad) {
                 val c = Offset(center.x + r * 0.72f, center.y + r * 0.72f)
                 val s = 15.dp.toPx()
-                drawCircle(color, s * draw.value)
+                drawCircle(color, s * draw.value, c)
                 val t = 3.dp.toPx()
                 if (bad) {
                     drawLine(Color.White, c + Offset(-s * .38f, -s * .38f), c + Offset(s * .38f, s * .38f), t, StrokeCap.Round)
@@ -135,8 +135,8 @@ fun NameBadge(name: String, state: NameState) {
 @Composable
 fun NameStatus(state: NameState) {
     val color = when (state) {
-        NameState.FREE -> Green
-        NameState.TAKEN, NameState.BLOCKED, NameState.LETTER -> Red
+        NameState.FREE -> NameOk
+        NameState.TAKEN, NameState.BLOCKED, NameState.LETTER -> NameBad
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     AnimatedContent(
