@@ -18,6 +18,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -81,6 +82,7 @@ fun formatVoiceDuration(ms: Int): String {
  * WhatsApp-style voice note bubble: circular play/pause, animated waveform bars,
  * duration, timestamp. Uses MudaPay green for "mine" and Panel for received.
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun VoiceNoteBubble(
     audioUrl: String,
@@ -88,6 +90,8 @@ fun VoiceNoteBubble(
     mine: Boolean,
     createdAt: String,
     senderLabel: String,
+    read: Boolean = false,
+    onLongPress: (() -> Unit)? = null,
 ) {
     val ctx = LocalContext.current
     var playing by remember(audioUrl) { mutableStateOf(false) }
@@ -205,7 +209,7 @@ fun VoiceNoteBubble(
                 .widthIn(max = 280.dp)
                 .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = if (mine) 18.dp else 4.dp, bottomEnd = if (mine) 4.dp else 18.dp))
                 .background(bubbleBg)
-                .clickable { toggle() }
+                .combinedClickable(onClick = { toggle() }, onLongClick = onLongPress)
                 .padding(horizontal = 10.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -243,7 +247,7 @@ fun VoiceNoteBubble(
                         fontWeight = FontWeight.Medium
                     )
                     if (createdAt.isNotEmpty()) {
-                        Text(createdAt.takeLast(5).ifEmpty { createdAt.take(16) }, color = textColor.copy(alpha = 0.65f), fontSize = 11.sp)
+                        Text(createdAt.drop(11).take(5) + if (mine && onLongPress != null) (if (read) " ✓✓" else " ✓") else "", color = textColor.copy(alpha = 0.65f), fontSize = 11.sp)
                     }
                 }
             }

@@ -210,12 +210,14 @@ private fun MyFriends(start: JSONObject?, onStarted: () -> Unit) {
     var note by remember { mutableStateOf("") }
     var tick by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf<JSONObject?>(null) }
     val scope = rememberCoroutineScope()
+    val owner = androidx.compose.ui.platform.LocalLifecycleOwner.current
 
     LaunchedEffect(chat, tick) {
         do {
             val c = chat
-            val r = Api.call("GET", if (c == null) "/friends" else "/friends/${c.optInt("id")}/voice", query = if (c == null) emptyMap() else mapOf("text" to "1"))
+            val r = Api.call("GET", if (c == null) "/friends" else "/friends/${c.optInt("id")}/voice", query = if (c == null) emptyMap() else mapOf("text" to "1", "seen" to if (owner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) "1" else "0"))
             if (r.ok) { if (c == null) data = r.data else messages = r.data.list("items") }
             delay(8000)
         } while (true)
@@ -241,17 +243,22 @@ private fun MyFriends(start: JSONObject?, onStarted: () -> Unit) {
                     req.forEach { p -> PersonRow(p, "Accept") { add(p) } }
                 }
                 Text("Your friends", style = MaterialTheme.typography.titleMedium)
-                data.list("friends").forEach { p -> PersonRow(p, "Chat") { messages = emptyList(); chat = p } }
+                data.list("friends").forEach { p -> PersonRow(p, if (p.optInt("unread") > 0) "● ${p.optInt("unread")}" else "Chat") { messages = emptyList(); chat = p } }
             }
         } else {
-            TextButton({ chat = null }) { Text("‹ @${c.optString("username")}") }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                TextButton({ chat = null }) { Text("‹ @${c.optString("username")}") }
+                ChatMenu(c.optInt("id"), c.optString("username"), onBlocked = { chat = null; tick++ }) { note = it }
+            }
+            selected?.let { m -> MessageActions(c.optInt("id"), m, { selected = null }) { note = it; tick++ } }
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), reverseLayout = true) {
                 items(messages.asReversed(), key = { "${it.optString("kind")}-${it.optInt("id")}" }) { m ->
                     if (m.optString("kind") == "rose") RoseGiftCard(c.optInt("id"), m) { note = it; tick++ }
-                    else if (m.optString("kind") == "text") TextBubble(m.optString("text"), m.optBoolean("mine"), m.optString("created_at"))
+                    else if (m.optString("kind") == "text") TextBubble(m.optString("text"), m.optBoolean("mine"), m.optString("created_at"), m.optBoolean("read")) { selected = m }
                     else VoiceNoteBubble(
                         m.optString("url"), m.optInt("duration_ms"), m.optBoolean("mine"), m.optString("created_at"),
-                        if (m.optBoolean("mine")) "You" else "@${c.optString("username")}"
+                        if (m.optBoolean("mine")) "You" else "@${c.optString("username")}",
+                        read = m.optBoolean("read"), onLongPress = { selected = m }
                     )
                 }
             }
@@ -368,20 +375,5 @@ private fun SendGiftButton(box: Boolean, friendId: Int, friendName: String, enab
             },
             dismissButton = { TextButton({ if (!busy) open = false }) { Text("Cancel") } }
         )
-    }
-}
-
-@Composable
-private fun TextBubble(text: String, mine: Boolean, createdAt: String) {
-    Box(Modifier.fillMaxWidth().padding(vertical = 3.dp), contentAlignment = if (mine) Alignment.CenterEnd else Alignment.CenterStart) {
-        Surface(
-            color = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp), modifier = Modifier.widthIn(max = 280.dp)
-        ) {
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
-                androidx.compose.foundation.text.selection.SelectionContainer { androidx.compose.material3.Text(text) }
-                Text(createdAt.drop(11).take(5), style = MaterialTheme.typography.labelSmall, modifier = Modifier.align(Alignment.End))
-            }
-        }
     }
 }

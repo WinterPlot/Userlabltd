@@ -3,6 +3,22 @@ package io.mudapay.mobile
 /** Translations for rate alerts and fingerprint approval (fr, pt, sw, rw, ha, cs). English is the key. */
 object NewFeatureText {
     private val fr = mapOf(
+        "Could not delete" to "Suppression impossible",
+        "Copy" to "Copier",
+        "Delete for me" to "Supprimer pour moi",
+        "Delete for everyone" to "Supprimer pour tous",
+        "Cancel" to "Annuler",
+        "Report" to "Signaler",
+        "Block" to "Bloquer",
+        "Could not send. Try again." to "Envoi impossible. Réessayez.",
+        "Report sent" to "Signalement envoyé",
+        "Scam or fraud" to "Arnaque ou fraude",
+        "Harassment or threats" to "Harcèlement ou menaces",
+        "Spam" to "Spam",
+        "Something else" to "Autre chose",
+        "Also block" to "Bloquer aussi",
+        "Their last messages to you are sent to MudaPay support." to "Ses derniers messages sont envoyés à l’assistance MudaPay.",
+        "They can no longer message you or send you money. Unblock in Settings." to "Cette personne ne pourra plus vous écrire ni vous envoyer d’argent. Déblocage dans les Réglages.",
         "All" to "Tout",
         "Unread" to "Non lus",
         "Money" to "Argent",
