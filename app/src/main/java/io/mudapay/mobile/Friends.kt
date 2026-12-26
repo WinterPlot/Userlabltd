@@ -216,7 +216,7 @@ private fun MyFriends(start: JSONObject?, onStarted: () -> Unit) {
     LaunchedEffect(chat, tick) {
         do {
             val c = chat
-            val r = Api.call("GET", if (c == null) "/friends" else "/friends/${c.optInt("id")}/voice", query = if (c == null) emptyMap() else mapOf("text" to "1", "seen" to if (owner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) "1" else "0"))
+            val r = Api.call("GET", if (c == null) "/friends" else "/friends/${c.optInt("id")}/voice", query = if (c == null) emptyMap() else mapOf("text" to "1", "money" to "1", "seen" to if (owner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) "1" else "0"))
             if (r.ok) { if (c == null) data = r.data else messages = r.data.list("items") }
             delay(8000)
         } while (true)
@@ -265,7 +265,8 @@ private fun MyFriends(start: JSONObject?, onStarted: () -> Unit) {
                     val day = m.optString("created_at").take(10)
                     Column {
                     if (i == shown.lastIndex || shown[i + 1].optString("created_at").take(10) != day) DayChip(day)
-                    if (m.optString("kind") == "rose") RoseGiftCard(c.optInt("id"), m) { note = it; tick++ }
+                    if (m.optString("kind") == "transfer" || m.optString("kind") == "request") MoneyCard(m) { tick++ }
+                    else if (m.optString("kind") == "rose") RoseGiftCard(c.optInt("id"), m) { note = it; tick++ }
                     else if (m.optString("kind") == "text") TextBubble(m.optString("text"), m.optBoolean("mine"), m.optString("created_at"), m.optBoolean("read")) { selected = m }
                     else VoiceNoteBubble(
                         m.optString("url"), m.optInt("duration_ms"), m.optBoolean("mine"), m.optString("created_at"),
@@ -281,6 +282,7 @@ private fun MyFriends(start: JSONObject?, onStarted: () -> Unit) {
                 SendGiftButton(false, c.optInt("id"), c.optString("username"), enabled = !busy) { note = it; tick++ }
                 SendGiftButton(true, c.optInt("id"), c.optString("username"), enabled = !busy) { note = it; tick++ }
             }
+            MoneyButtons(c.optInt("id"), c.optString("username")) { tick++ }
             VoiceComposer(enabled = !busy, busy = busy, onText = { text, clear ->
                 scope.launch {
                     busy = true
