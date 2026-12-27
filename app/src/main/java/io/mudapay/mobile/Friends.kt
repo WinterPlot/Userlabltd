@@ -106,8 +106,9 @@ fun FriendsScreen() {
     var open by remember { mutableStateOf<JSONObject?>(null) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
-        PillTabs(listOf("Friends", "People"), tab) { tab = it }
-        if (tab == 0) MyFriends(open) { open = null }
+        PillTabs(listOf("Friends", "People", "Market"), tab) { tab = it }
+        if (tab == 2) ShopMarketScreen()
+        else if (tab == 0) MyFriends(open) { open = null }
         else PeopleDirectory { open = it; tab = 0 }
     }
 }
