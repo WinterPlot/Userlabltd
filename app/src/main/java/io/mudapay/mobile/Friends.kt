@@ -48,7 +48,7 @@ fun ProfileSetupGate(content: @Composable () -> Unit) {
     fun post(path: String, body: JSONObject, next: Int) = scope.launch {
         busy = true; error = ""
         val r = Api.call("POST", path, body)
-        if (r.ok) step = next else if (r.code == "demo_mode") step = 0 else error = "Could not save (${r.code}). Please try again."
+        if (r.ok) step = next else if (r.code == "demo_mode") step = 0 else error = L(if (r.code == "too_young") "MudaPay accounts are available to people aged 18 and over. Please check the date you selected." else "We could not save your details. Please check your connection and try again.")
         busy = false
     }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
@@ -64,15 +64,7 @@ fun ProfileSetupGate(content: @Composable () -> Unit) {
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.systemBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             when (step) {
-                1 -> {
-                    Text("Your date of birth", style = MaterialTheme.typography.headlineMedium)
-                    Text("You must be 18 or older.")
-                    DatePicker(state = date, title = null)
-                    Button({
-                        val f = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
-                        post("/account/birthday", JSONObject().put("birth_date", f.format(Date(date.selectedDateMillis!!))), 2)
-                    }, Modifier.fillMaxWidth(), enabled = !busy && date.selectedDateMillis != null) { Text("Continue") }
-                }
+                1 -> BirthDateStep(busy) { post("/account/birthday", JSONObject().put("birth_date", it), 2) }
                 2 -> {
                     val state = rememberNameState(name)
                     Text("Choose a username", style = MaterialTheme.typography.headlineMedium)

@@ -3,6 +3,14 @@ package io.mudapay.mobile
 /** Translations for rate alerts and fingerprint approval (fr, pt, sw, rw, ha, cs). English is the key. */
 object NewFeatureText {
     private val fr = mapOf(
+        "When were you born?" to "Quelle est votre date de naissance ?",
+        "We use your date of birth to confirm you are eligible and to protect your account. It is not shown on your profile." to "Nous utilisons votre date de naissance pour vérifier votre éligibilité et protéger votre compte. Elle n’apparaît pas sur votre profil.",
+        "Scroll to select your day, month and year." to "Faites défiler pour choisir le jour, le mois et l’année.",
+        "Eligible" to "Éligible",
+        "years old" to "ans",
+        "MudaPay accounts are available to people aged 18 and over. Please check the date you selected." to "Les comptes MudaPay sont réservés aux personnes de 18 ans et plus. Veuillez vérifier la date choisie.",
+        "Confirm date of birth" to "Confirmer la date de naissance",
+        "We could not save your details. Please check your connection and try again." to "Impossible d’enregistrer vos informations. Vérifiez votre connexion et réessayez.",
         "Could not delete" to "Suppression impossible",
         "Copy" to "Copier",
         "Delete for me" to "Supprimer pour moi",
