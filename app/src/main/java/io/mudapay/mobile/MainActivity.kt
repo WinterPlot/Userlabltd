@@ -66,7 +66,7 @@ class MainActivity : AppCompatActivity() {
         window.navigationBarColor = AColor.TRANSPARENT
         // not again after a rotation / process restore, nor when the app is reopened from the recent-apps list
         if (savedInstanceState == null && (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) routeFrom(intent)
-        setContent { MudaPayApp() }
+        setContent { MudaPayApp(); FirstRunPermissions() }
     }
 
     override fun onNewIntent(intent: Intent) {

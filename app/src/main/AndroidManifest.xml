@@ -45,6 +45,10 @@
         </intent>
         <package android:name="com.google.android.apps.maps"/>
     </queries>
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <application android:name=".MudaApp" android:label="MudaPay" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:theme="@style/Theme.MudaPay" android:usesCleartextTraffic="false" android:allowBackup="false" android:supportsRtl="true">
         <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_mudapay"/>
         <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/mudapay_green"/>
