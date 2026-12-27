@@ -112,7 +112,7 @@ object Ui {
     var selectedCryptoDeposit by mutableStateOf<JSONObject?>(null)
     /** Notification the member tapped (or opened from the list), shown by the "NotificationDetail" screen. */
     var openMessage by mutableStateOf<InboxMsg?>(null)
-    fun notify(t: String, m: String) { title = t; message = m; Narrator.popup(L(m)) }
+    fun notify(t: String, m: String) { title = t; message = m }
     fun clear() { title = null }
 }
 

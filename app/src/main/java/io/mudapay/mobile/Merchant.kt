@@ -311,7 +311,6 @@ fun ShopModeScreen(nav: (String) -> Unit) {
                     for (t in fresh) {
                         flash = t; flashTick++
                         TxSound.play("tr:" + Sales.key(t))
-                        Narrator.transaction("payment_transfer_in", money(Session.user?.str("symbol").orEmpty(), t.dbl("amount")))
                         vibrateOnce(ctx)
                         Session.balance = Session.balance + t.dbl("amount")
                     }
