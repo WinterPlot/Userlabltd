@@ -46,7 +46,7 @@ private fun Field(value: String, label: String, onChange: (String) -> Unit) =
 private fun Panel(content: @Composable ColumnScope.() -> Unit) =
     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp)) { Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content) }
 
-/** Shop, My orders and My shop. Payment is made on delivery. */
+/** Shop, My orders and My shop. Buyers pay in the app; MudaPay holds the money until they confirm arrival. */
 @Composable
 fun ShopMarketScreen() {
     var tab by remember { mutableIntStateOf(0) }
@@ -81,11 +81,11 @@ fun ShopMarketScreen() {
                 list.forEach { p -> ProductCard(p, L("Order")) { buying = p } }
             } else if (tab == 1) {
                 if (d.list("orders").isEmpty()) Text(L("No orders yet."))
-                d.list("orders").forEach { o -> OrderCard(o) { status, courier -> send("/shop/order/${o.optInt("id")}", JSONObject().put("status", status).put("courier", courier)) } }
+                d.list("orders").forEach { o -> OrderCard(o) { status, courier, pin -> send("/shop/order/${o.optInt("id")}", JSONObject().put("status", status).put("courier", courier).put("pin", pin)) } }
             } else MyShop(d, { path, body -> send(path, body) }, { note = it; tick++ })
         }
     }
-    buying?.let { p -> OrderDialog(p, { buying = null }) { body -> send("/shop/order", body) { buying = null; tab = 1 }; buying = null } }
+    buying?.let { p -> OrderDialog(p, note, { buying = null; note = "" }) { body -> send("/shop/order", body) { buying = null; tab = 1 } } }
 }
 
 @Composable
@@ -110,40 +110,60 @@ private fun ProductCard(p: JSONObject, action: String, onAction: () -> Unit) {
 }
 
 @Composable
-private fun OrderDialog(p: JSONObject, onClose: () -> Unit, onOrder: (JSONObject) -> Unit) {
+private fun OrderDialog(p: JSONObject, error: String, onClose: () -> Unit, onOrder: (JSONObject) -> Unit) {
     var qty by remember { mutableStateOf("1") }
     var address by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf(Session.user?.str("phone") ?: "") }
+    val ctx = LocalContext.current
+    val ref = remember { java.util.UUID.randomUUID().toString() }   // same ref on retry = charged once
+    var askPin by remember { mutableStateOf(false) }
+    if (askPin) PinPromptDialog("Confirm payment", onDismiss = { askPin = false }) { pin ->
+        askPin = false
+        onOrder(JSONObject().put("product_id", p.optInt("id")).put("qty", qty.toIntOrNull() ?: 0).put("address", address).put("phone", phone).put("pay", true).put("ref", ref).put("pin", pin))
+    }
     AlertDialog(onDismissRequest = onClose, title = { Text(p.optString("name") + " · " + p.optString("price")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Field(qty, "Quantity") { qty = it.filter(Char::isDigit).take(2) }
                 Field(address, "Delivery address") { address = it.take(200) }
                 Field(phone, "Phone number for the courier") { phone = it.take(20) }
-                Text(L("You pay when the order is delivered."), color = Muted)
+                Text(L("You pay now. MudaPay holds the money until you confirm the package arrived."), color = Muted)
+                if (error.isNotEmpty()) Text(error, color = Danger)
             }
         },
-        confirmButton = { Button({ onOrder(JSONObject().put("product_id", p.optInt("id")).put("qty", qty.toIntOrNull() ?: 0).put("address", address).put("phone", phone)) }, enabled = address.length >= 4) { Text(L("Place order")) } },
+        confirmButton = { Button({ AppLock.requireForPayment(ctx.findActivity(), "Confirm payment", "Confirm it's you to pay this order") { askPin = true } }, enabled = address.length >= 4) { Text(L("Pay and order")) } },
         dismissButton = { TextButton(onClose) { Text(L("Cancel")) } })
 }
 
 @Composable
-private fun OrderCard(o: JSONObject, change: (String, String) -> Unit) {
+private fun OrderCard(o: JSONObject, change: (String, String, String) -> Unit) {
+    val escrow = o.optString("escrow")
+    val held = escrow == "held"
+    var confirmArrival by remember { mutableStateOf(false) }
+    if (confirmArrival) PinPromptDialog("Release payment to seller", onDismiss = { confirmArrival = false }) { pin -> confirmArrival = false; change("delivered", "", pin) }
     val selling = o.optBoolean("selling")
     val status = o.optString("status")
     var courier by remember { mutableStateOf("") }
     Panel {
         Text("${o.optInt("qty")} × ${o.optString("item")} · ${o.optString("total")}", fontWeight = FontWeight.Bold)
         Text(L(if (selling) "Customer order" else "Your order") + " · " + L(status.replace('_', ' ')), color = Green)
+        if (escrow.isNotEmpty()) Text(L(when (escrow) { "held" -> "Paid: MudaPay is holding the money"; "released" -> "Released to the seller"; else -> "Refunded to the buyer" }), fontWeight = FontWeight.SemiBold)
         Text(o.optString("address") + "\n" + o.optString("phone"), color = Muted)
         if (o.optString("courier").isNotEmpty()) Text(L("Courier") + ": " + o.optString("courier"))
-        if (selling && status == "new") Button({ change("confirmed", "") }) { Text(L("Confirm order")) }
+        if (selling && status == "new") Button({ change("confirmed", "", "") }) { Text(L("Confirm order")) }
         if (selling && status == "confirmed") {
             Field(courier, "Courier name and phone") { courier = it.take(100) }
-            Button({ change("on_the_way", courier) }, enabled = courier.isNotBlank()) { Text(L("Send with courier")) }
+            Button({ change("on_the_way", courier, "") }, enabled = courier.isNotBlank()) { Text(L("Send with courier")) }
         }
-        if (selling && status == "on_the_way") Button({ change("delivered", "") }) { Text(L("Mark delivered")) }
-        if (status == "new" || (selling && (status == "confirmed" || status == "on_the_way"))) TextButton({ change("cancelled", "") }) { Text(L("Cancel order")) }
+        if (selling && status == "on_the_way" && escrow.isEmpty()) Button({ change("delivered", "", "") }) { Text(L("Mark delivered")) }
+        if (!selling && held && (status == "confirmed" || status == "on_the_way")) {
+            Text(L("Tap only when the package is in your hands and checked."), color = Muted, fontSize = 12.sp)
+            Button({ confirmArrival = true }) { Text(L("I received it")) }
+            TextButton({ change("problem", "", "") }) { Text(L("Problem")) }
+        }
+        val canCancel = if (selling) status == "new" || status == "confirmed" || status == "on_the_way" || (held && status == "problem")
+            else status == "new" || (held && status == "confirmed")
+        if (canCancel) TextButton({ change("cancelled", "", "") }) { Text(L(if (held) "Cancel and refund" else "Cancel order")) }
     }
 }
 
