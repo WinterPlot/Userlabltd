@@ -25,12 +25,12 @@ private val ringColors = listOf(Color(0xFF22C55E), Color(0xFF06B6D4), Color(0xFF
 
 /** Avatar in a gradient ring; the ring turns while there is something new. */
 @Composable
-fun RingAvatar(name: String, photo: String, size: Int, spinning: Boolean = false) {
+fun RingAvatar(name: String, photo: String, size: Int, spinning: Boolean = false, onClick: (() -> Unit)? = null) {
     val angle = if (spinning) {
         val t = rememberInfiniteTransition(label = "ring")
         t.animateFloat(0f, 360f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "angle").value
     } else 0f
-    Box(Modifier.size((size + 10).dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.size((size + 10).dp).then(if (onClick != null) Modifier.clip(CircleShape).clickable(onClick = onClick) else Modifier), contentAlignment = Alignment.Center) {
         Box(Modifier.fillMaxSize().rotate(angle).border(2.5.dp, Brush.sweepGradient(ringColors), CircleShape))
         MemberAvatar(name, size = size.dp, url = photo.takeIf { it.startsWith("http") })
     }
@@ -54,12 +54,14 @@ fun PillTabs(tabs: List<String>, selected: Int, onSelect: (Int) -> Unit) {
 fun FriendRow(p: JSONObject, action: String, onClick: () -> Unit) {
     val name = p.optString("username")
     val unread = p.optInt("unread")
+    var profile by remember { mutableStateOf(false) }
+    if (profile) ProfileDialog(p.optInt("id")) { profile = false }
     Row(
         Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(RoundedCornerShape(22.dp))
             .background(if (unread > 0) Green.copy(alpha = 0.12f) else Soft).clickable(onClick = onClick).padding(12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        RingAvatar(name, p.optString("photo"), 46, spinning = unread > 0)
+        RingAvatar(name, p.optString("photo"), 46, spinning = unread > 0) { profile = true }
         Column(Modifier.weight(1f)) {
             Text("@$name", color = Ink, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(if (unread > 0) "New messages" else "Tap to open", color = if (unread > 0) Green else Muted, fontSize = 12.sp)

@@ -61,15 +61,7 @@ fun ProfilePreviewScreen() {
         Text("Tap the photo to see it full size")
         Button({ editPhoto = true }, Modifier.fillMaxWidth()) { Text("Change profile photo") }
 
-        Text("Cover colour (only on this phone)", fontWeight = FontWeight.SemiBold)
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            COVERS.forEachIndexed { i, c ->
-                Box(Modifier.size(44.dp).clip(CircleShape).background(Brush.linearGradient(c))
-                    .clickable { cover = i; prefs.edit().putInt("cover", i).apply() }, contentAlignment = Alignment.Center) {
-                    if (i == cover) Text("✓", color = Color.White, fontWeight = FontWeight.Bold)
-                }
-            }
-        }
+        MyCover()
 
         Text("How friends see you", fontWeight = FontWeight.SemiBold)
         Card(Modifier.fillMaxWidth()) {

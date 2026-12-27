@@ -151,17 +151,9 @@ private fun PeopleDirectory(openChat: (JSONObject) -> Unit) {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Column(Modifier.weight(1f)) {
-                        Text("Show me in this list", style = MaterialTheme.typography.titleMedium)
-                        Text("Members see your username and profile photo. When off, friends and people who search your username can still find you.", style = MaterialTheme.typography.bodySmall)
+                        Text("Profiles are public", style = MaterialTheme.typography.titleMedium)
+                        Text("Members see your username and pictures. Tap a picture to open a profile and subscribe.", style = MaterialTheme.typography.bodySmall)
                     }
-                    Switch(visible == true, { on ->
-                        scope.launch {
-                            busy = true
-                            val r = Api.call("POST", "/friends/visibility", JSONObject().put("visible", on))
-                            if (r.ok) { visible = on; note = "" } else note = "Could not change this setting."
-                            busy = false
-                        }
-                    }, enabled = visible != null && !busy)
                 }
                 if (note.isNotEmpty()) Text(note, color = MaterialTheme.colorScheme.error)
             }
@@ -172,7 +164,9 @@ private fun PeopleDirectory(openChat: (JSONObject) -> Unit) {
             val state = sent[id] ?: p.optString("state")
             Card(shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp)) {
                 Column(Modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Green.copy(alpha = 0.22f), androidx.compose.ui.graphics.Color.Transparent))).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    RingAvatar(n, p.optString("photo"), 90)
+                    var view by remember { mutableStateOf(false) }
+                    if (view) ProfileDialog(p.optInt("id")) { view = false }
+                    RingAvatar(n, p.optString("photo"), 90) { view = true }
                     Text("@$n", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (state == "friend") Button({ openChat(p) }, Modifier.fillMaxWidth()) { Text("Chat") }
                     else Button({
